@@ -1,4 +1,4 @@
-name: Run Scanner
+name: Run Scanner 
 on:
   schedule:
     - cron: "*/15 * * * *"
