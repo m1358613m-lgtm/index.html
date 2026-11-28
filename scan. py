@@ -1,23 +1,32 @@
-name: Run Scanner
-on:
-  schedule:
-    - cron: "*/15 * * * *"
-  workflow_dispatch:
-jobs:
-  run:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - run: pip install requests
-      - run: python scan.py
-      - run: |
-          git config user.name bot
-          git config user.email bot@users.noreply.github.com
-          git add data.json
-          git commit -m "update data" || echo "no change"
-          git push
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<title>اسکن MEXC</title>
+<style>
+body{font-family:sans-serif;padding:16px;background:#111;color:#eee}
+table{border-collapse:collapse;width:100%;margin-top:12px}
+td,th{border:1px solid #444;padding:8px;text-align:center}
+th{background:#222}
+</style>
+<h2>اسکن فیوچرز MEXC</h2>
+<p id="t">در حال بارگذاری...</p>
+<table>
+  <thead><tr><th>نماد</th><th>قیمت</th><th>حجم(M USDT)</th><th>اسپرد%</th><th>ATR%</th></tr></thead>
+  <tbody id="tb"></tbody>
+</table>
+<script>
+fetch("data.json?t="+Date.now())
+  .then(r=>r.json())
+  .then(d=>{
+    document.getElementById("t").textContent = "آخرین به‌روزرسانی: " + (d.updated || "-");
+    const tb = document.getElementById("tb");
+    if(!d.rows.length){ tb.innerHTML = '<tr><td colspan="5">هنوز داده‌ای نیست — از تب Actions اجرا کن</td></tr>'; return; }
+    d.rows.forEach(x=>{
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${x.symbol}</td><td>${x.last}</td><td>${x.vol24M}</td><td>${x.spread}</td><td>${x.atr}</td>`;
+      tb.appendChild(tr);
+    });
+  })
+  .catch(e=>document.getElementById("t").textContent = "خطا: "+e);
+</script>
+</html>
