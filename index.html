@@ -1,16 +1,78 @@
-import requests, time
+import sys, time, json, socket, traceback
+from datetime import datetime
 
-URLS = {
-    "bybit":   "https://api.bybit.com/v5/market/time",
-    "okx":     "https://www.okx.com/api/v5/public/time",
-    "mexc":    "https://api.mexc.com/api/v3/time",
-    "binance": "https://api.binance.com/api/v3/time",
-}
+LOG = open("scan_debug.txt", "w", encoding="utf-8")
+def log(*a):
+    s = " ".join(str(x) for x in a)
+    print(s, flush=True)
+    LOG.write(s + "\n"); LOG.flush()
 
-for name, url in URLS.items():
-    t0 = time.time()
+log("=" * 60)
+log("START", datetime.now().isoformat())
+log("python:", sys.version.split()[0])
+
+# ---------- مرحله 1: DNS ----------
+log("\n[1] DNS test")
+for host in ["api.bybit.com", "api.binance.com", "www.okx.com"]:
     try:
-        r = requests.get(url, timeout=8)
-        print(f"{name:8s} status={r.status_code}  time={time.time()-t0:.2f}s  body={r.text[:80]}")
+        t0 = time.time()
+        ip = socket.gethostbyname(host)
+        log(f"  {host} -> {ip}  ({time.time()-t0:.2f}s)")
     except Exception as e:
-        print(f"{name:8s} FAIL  {type(e).__name__}: {e}  ({time.time()-t0:.2f}s)")
+        log(f"  {host} FAIL {type(e).__name__}: {e}")
+
+# ---------- مرحله 2: TCP ----------
+log("\n[2] TCP test (port 443)")
+for host in ["api.bybit.com", "api.binance.com", "www.okx.com"]:
+    try:
+        t0 = time.time()
+        s = socket.create_connection((host, 443), timeout=5)
+        s.close()
+        log(f"  {host}:443 OK ({time.time()-t0:.2f}s)")
+    except Exception as e:
+        log(f"  {host}:443 FAIL {type(e).__name__}: {e}")
+
+# ---------- مرحله 3: HTTPS بدون ccxt ----------
+log("\n[3] HTTPS test (requests, timeout=8)")
+try:
+    import requests
+    for name, url in {
+        "bybit":   "https://api.bybit.com/v5/market/time",
+        "mexc":    "https://api.mexc.com/api/v3/time",
+        "binance": "https://api.binance.com/api/v3/time",
+    }.items():
+        try:
+            t0 = time.time()
+            r = requests.get(url, timeout=8)
+            log(f"  {name:8s} {r.status_code}  {time.time()-t0:.2f}s  {r.text[:60]}")
+        except Exception as e:
+            log(f"  {name:8s} FAIL {type(e).__name__}: {str(e)[:80]}")
+except ImportError:
+    log("  requests نصب نیست -> pip install requests")
+
+# ---------- مرحله 4: ccxt ----------
+log("\n[4] ccxt test (timeout=5s هر صرافی)")
+try:
+    import ccxt
+    log("  ccxt version:", ccxt.__version__)
+    for name in ["bybit", "mexc", "binanceusdm", "okx"]:
+        try:
+            log(f"  -> {name} load_markets ...")
+            ex = getattr(ccxt, name)({"enableRateLimit": True, "timeout": 5000})
+            t0 = time.time()
+            ex.load_markets()
+            log(f"     markets={len(ex.markets)} ({time.time()-t0:.2f}s)")
+            t0 = time.time()
+            tick = ex.fetch_tickers()
+            log(f"     tickers={len(tick)} ({time.time()-t0:.2f}s)")
+            if tick:
+                s = next(iter(tick))
+                log(f"     sample {s}: last={tick[s].get('last')}")
+        except Exception as e:
+            log(f"     FAIL {type(e).__name__}: {str(e)[:120]}")
+except ImportError:
+    log("  ccxt نصب نیست -> pip install ccxt")
+
+log("\nEND", datetime.now().isoformat())
+LOG.close()
+print("\n>>> فایل scan_debug.txt ساخته شد؛ محتوایش را بفرست.")
