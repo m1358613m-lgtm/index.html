@@ -1,10 +1,3 @@
-symbols = top_100_by_24h_volume()
-for batch in chunks(symbols, 50):
-    data = get_klines(batch, "15m", limit=250)
-    skip if data_is_stale or contract_not_trading
-    if volume_24h >= 5_000_000
-       and spread <= 0.0008
-       and 0.004 <= atr_pct <= 0.10:
-           score = trend + breakout + rsi + funding + oi + volume_surge
-           candidates.append(symbol, score)
-return top_20(candidates by score)
+t = fetch_tickers()
+print(len(t))          # باید ~۲۰۰-۵۰۰ باشد
+print(t[0])            # ببین فیلدهای volume, quoteVolume, symbol چه شکلی‌اند
