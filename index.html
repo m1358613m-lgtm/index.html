@@ -1,48 +1,16 @@
-# pip install ccxt
-import ccxt, traceback
+import requests, time
 
-EXCHANGES = ["bybit", "okx", "mexc", "binanceusdm", "kucoinfutures"]
+URLS = {
+    "bybit":   "https://api.bybit.com/v5/market/time",
+    "okx":     "https://www.okx.com/api/v5/public/time",
+    "mexc":    "https://api.mexc.com/api/v3/time",
+    "binance": "https://api.binance.com/api/v3/time",
+}
 
-def test(name):
-    print("=" * 50)
-    print("EXCHANGE:", name)
+for name, url in URLS.items():
+    t0 = time.time()
     try:
-        ex = getattr(ccxt, name)({
-            "enableRateLimit": True,
-            "timeout": 15000,
-            # اگر پروکسی داری، دو خط زیر را باز کن:
-            # "proxies": {"http": "http://127.0.0.1:8080",
-            #             "https": "http://127.0.0.1:8080"},
-        })
-        ex.load_markets()
-        tickers = ex.fetch_tickers()
-        print("markets:", len(ex.markets))
-        print("tickers:", len(tickers))
-
-        if tickers:
-            sym = list(tickers.keys())[0]
-            t = tickers[sym]
-            print("sample symbol:", sym)
-            print("sample last:", t.get("last"),
-                  "| quoteVolume:", t.get("quoteVolume"))
-
-        # تست کندل هم بگیریم که مطمئن شویم دیتای OHLCV می‌آید
-        if ex.markets:
-            sym = list(ex.markets.keys())[0]
-            ohlcv = ex.fetch_ohlcv(sym, "15m", limit=5)
-            print("ohlcv rows for", sym, ":", len(ohlcv))
-            print("last candle:", ohlcv[-1] if ohlcv else None)
-
-        print("RESULT:", name, "OK ✅")
-        return True
+        r = requests.get(url, timeout=8)
+        print(f"{name:8s} status={r.status_code}  time={time.time()-t0:.2f}s  body={r.text[:80]}")
     except Exception as e:
-        print("RESULT:", name, "FAIL ❌")
-        print("ERROR TYPE:", type(e).__name__)
-        print("ERROR MSG :", e)
-        traceback.print_exc()
-        return False
-
-for name in EXCHANGES:
-    if test(name):
-        print("\n>>> اولین صرافی سالم:", name)
-        break
+        print(f"{name:8s} FAIL  {type(e).__name__}: {e}  ({time.time()-t0:.2f}s)")
