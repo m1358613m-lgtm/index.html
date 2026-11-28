@@ -1,90 +1,32 @@
-import requests, time
-
-BASE = "https://contract.mexc.com/api/v1"
-S = requests.Session()
-S.headers.update({"User-Agent": "Mozilla/5.0"})
-
-def get(path, params=None):
-    r = S.get(BASE + path, params=params, timeout=10)
-    r.raise_for_status()
-    j = r.json()
-    if not j.get("success", True):
-        raise RuntimeError(f"API error: {j}")
-    return j["data"]
-
-# ---------- مرحله 1: همه تیکرها ----------
-print("[1] دریافت تیکرها ...")
-tickers = get("/contract/ticker")
-print("    کل نمادها:", len(tickers))
-
-# ---------- مرحله 2: فقط USDT پرپ با حجم > 0 ----------
-step2 = [t for t in tickers
-         if t.get("symbol","").endswith("_USDT")
-         and float(t.get("volume24") or 0) > 0]
-print("[2] USDT پرپ با حجم>0:", len(step2))
-
-# ---------- مرحله 3: حجم 24h >= 1 میلیون USDT ----------
-step3 = [t for t in step2 if float(t.get("amount24") or 0) >= 1_000_000]
-print("[3] حجم 24h >= 1M USDT:", len(step3))
-
-# ---------- مرحله 4: اسپرد سالم ----------
-def spread_pct(t):
-    bid = float(t.get("bid1") or 0)
-    ask = float(t.get("ask1") or 0)
-    last = float(t.get("lastPrice") or 0)
-    if bid <= 0 or ask <= 0 or last <= 0:
-        return 999
-    return (ask - bid) / last * 100
-
-step4 = [t for t in step3 if spread_pct(t) <= 0.15]
-print("[4] اسپرد <= 0.15%:", len(step4))
-
-# ---------- مرحله 5: ATR برای 20 نماد برتر ----------
-def atr_pct(symbol, interval="Min15", limit=100):
-    d = get(f"/contract/kline/{symbol}",
-            {"interval": interval})
-    highs = d["high"][-limit:]
-    lows  = d["low"][-limit:]
-    closes= d["close"][-limit:]
-    if len(closes) < 15:
-        return None
-    trs = []
-    for i in range(1, len(closes)):
-        tr = max(highs[i] - lows[i],
-                 abs(highs[i] - closes[i-1]),
-                 abs(lows[i] - closes[i-1]))
-        trs.append(tr)
-    atr = sum(trs[-14:]) / 14
-    last = closes[-1]
-    return atr / last * 100 if last else None
-
-step4.sort(key=lambda t: float(t.get("amount24") or 0), reverse=True)
-top = step4[:20]
-
-print("[5] محاسبه ATR برای 20 نماد برتر ...")
-results = []
-for t in top:
-    sym = t["symbol"]
-    try:
-        a = atr_pct(sym)
-        if a is None:
-            continue
-        if 0.2 <= a <= 15:
-            results.append({
-                "symbol": sym,
-                "last":   float(t.get("lastPrice") or 0),
-                "vol24M": round(float(t.get("amount24") or 0) / 1e6, 2),
-                "spread%": round(spread_pct(t), 3),
-                "atr%":   round(a, 2),
-            })
-    except Exception as e:
-        print("   skip", sym, type(e).__name__, str(e)[:60])
-
-results.sort(key=lambda x: x["vol24M"], reverse=True)
-
-print("\n=== نتیجه اسکن ===")
-print(f"{'نماد':<14}{'قیمت':>12}{'حجم(M)':>10}{'اسپرد%':>9}{'ATR%':>7}")
-for r in results:
-    print(f"{r['symbol']:<14}{r['last']:>12}{r['vol24M']:>10}{r['spread%']:>9}{r['atr%']:>7}")
-
-print(f"\nتعداد نتایج: {len(results)}")
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<title>اسکن MEXC</title>
+<style>
+body{font-family:sans-serif;padding:16px;background:#111;color:#eee}
+table{border-collapse:collapse;width:100%;margin-top:12px}
+td,th{border:1px solid #444;padding:8px;text-align:center}
+th{background:#222}
+</style>
+<h2>اسکن فیوچرز MEXC</h2>
+<p id="t">در حال بارگذاری...</p>
+<table>
+  <thead><tr><th>نماد</th><th>قیمت</th><th>حجم(M USDT)</th><th>اسپرد%</th><th>ATR%</th></tr></thead>
+  <tbody id="tb"></tbody>
+</table>
+<script>
+fetch("data.json?t="+Date.now())
+  .then(r=>r.json())
+  .then(d=>{
+    document.getElementById("t").textContent = "آخرین به‌روزرسانی: " + (d.updated || "-");
+    const tb = document.getElementById("tb");
+    if(!d.rows.length){ tb.innerHTML = '<tr><td colspan="5">هنوز داده‌ای نیست — از تب Actions اجرا کن</td></tr>'; return; }
+    d.rows.forEach(x=>{
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${x.symbol}</td><td>${x.last}</td><td>${x.vol24M}</td><td>${x.spread}</td><td>${x.atr}</td>`;
+      tb.appendChild(tr);
+    });
+  })
+  .catch(e=>document.getElementById("t").textContent = "خطا: "+e);
+</script>
+</html>
