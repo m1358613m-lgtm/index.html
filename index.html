@@ -1,7 +1,4 @@
-step0: tickers → count
-step1: فقط Trading + quoteVolume > 0        → count چقدر ماند؟
-step2: + quoteVolume >= 1_000_000           → count
-step3: + کندل 250 عددی موجود                 → count
-step4: + atr_pct بین 0.2 و 15                → count
-step5: + spread <= 0.15%                     → count
-step6: + funding is not None و |funding|<0.1% → count
+universe = top 150 by quoteVolume
+hard filters = فقط: status == "Trading" و quoteVolume > 0
+score = trend + rsi + funding + volume_surge + oi_change
+return top 20 by score
