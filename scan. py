@@ -1,32 +1,54 @@
-<!doctype html>
-<html lang="fa" dir="rtl">
-<meta charset="utf-8">
-<title>اسکن MEXC</title>
-<style>
-body{font-family:sans-serif;padding:16px;background:#111;color:#eee}
-table{border-collapse:collapse;width:100%;margin-top:12px}
-td,th{border:1px solid #444;padding:8px;text-align:center}
-th{background:#222}
-</style>
-<h2>اسکن فیوچرز MEXC</h2>
-<p id="t">در حال بارگذاری...</p>
-<table>
-  <thead><tr><th>نماد</th><th>قیمت</th><th>حجم(M USDT)</th><th>اسپرد%</th><th>ATR%</th></tr></thead>
-  <tbody id="tb"></tbody>
-</table>
-<script>
-fetch("data.json?t="+Date.now())
-  .then(r=>r.json())
-  .then(d=>{
-    document.getElementById("t").textContent = "آخرین به‌روزرسانی: " + (d.updated || "-");
-    const tb = document.getElementById("tb");
-    if(!d.rows.length){ tb.innerHTML = '<tr><td colspan="5">هنوز داده‌ای نیست — از تب Actions اجرا کن</td></tr>'; return; }
-    d.rows.forEach(x=>{
-      const tr = document.createElement("tr");
-      tr.innerHTML = `<td>${x.symbol}</td><td>${x.last}</td><td>${x.vol24M}</td><td>${x.spread}</td><td>${x.atr}</td>`;
-      tb.appendChild(tr);
-    });
-  })
-  .catch(e=>document.getElementById("t").textContent = "خطا: "+e);
-</script>
-</html>
+import requests, json, sys
+from datetime import datetime
+
+BASE = "https://contract.mexc.com/api/v1"
+S = requests.Session()
+S.headers.update({"User-Agent": "Mozilla/5.0"})
+
+def get(path, params=None):
+    r = S.get(BASE + path, params=params, timeout=15)
+    r.raise_for_status()
+    j = r.json()
+    if not j.get("success", True):
+        raise RuntimeError(j)
+    return j["data"]
+
+tickers = get("/contract/ticker")
+step2 = [t for t in tickers if t.get("symbol","").endswith("_USDT") and float(t.get("volume24") or 0) > 0]
+step3 = [t for t in step2 if float(t.get("amount24") or 0) >= 1_000_000]
+
+def spread_pct(t):
+    bid, ask, last = float(t.get("bid1") or 0), float(t.get("ask1") or 0), float(t.get("lastPrice") or 0)
+    if bid <= 0 or ask <= 0 or last <= 0: return 999
+    return (ask - bid) / last * 100
+
+step4 = [t for t in step3 if spread_pct(t) <= 0.15]
+step4.sort(key=lambda t: float(t.get("amount24") or 0), reverse=True)
+
+def atr_pct(symbol):
+    d = get(f"/contract/kline/{symbol}", {"interval": "Min15"})
+    highs, lows, closes = d["high"][-100:], d["low"][-100:], d["close"][-100:]
+    if len(closes) < 15: return None
+    trs = [max(highs[i]-lows[i], abs(highs[i]-closes[i-1]), abs(lows[i]-closes[i-1])) for i in range(1, len(closes))]
+    atr = sum(trs[-14:]) / 14
+    return atr / closes[-1] * 100 if closes[-1] else None
+
+results = []
+for t in step4[:20]:
+    try:
+        a = atr_pct(t["symbol"])
+        if a is not None and 0.2 <= a <= 15:
+            results.append({
+                "symbol": t["symbol"],
+                "last": float(t.get("lastPrice") or 0),
+                "vol24M": round(float(t.get("amount24") or 0) / 1e6, 2),
+                "spread": round(spread_pct(t), 3),
+                "atr": round(a, 2),
+            })
+    except Exception as e:
+        print("skip", t["symbol"], e, file=sys.stderr)
+
+with open("data.json", "w", encoding="utf-8") as f:
+    json.dump({"updated": datetime.utcnow().isoformat()+"Z", "rows": results}, f, ensure_ascii=False, indent=2)
+
+print("OK", len(results), "rows")
