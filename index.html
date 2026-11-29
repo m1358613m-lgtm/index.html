@@ -8,33 +8,27 @@
         body { font-family: Tahoma, sans-serif; background-color: #0d1117; color: #c9d1d9; padding: 10px; margin: 0; }
         h2 { text-align: center; color: #58a6ff; margin-bottom: 5px; }
         .time { text-align: center; font-size: 11px; color: #8b949e; margin-bottom: 15px; }
-        
         .tabs { display: flex; justify-content: center; margin-bottom: 15px; gap: 10px; }
         .tab-btn { padding: 10px 20px; background: #161b22; border: 1px solid #30363d; color: #c9d1d9; border-radius: 5px; cursor: pointer; font-weight: bold; }
         .tab-btn.active { background: #58a6ff; color: #0d1117; border-color: #58a6ff; }
         .tab-content { display: none; }
         .tab-content.active { display: block; }
-
         table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 10px; }
         th, td { border: 1px solid #30363d; padding: 8px; text-align: center; }
-        th { background-color: #161b22; color: #8b949e; position: sticky; top: 0; }
+        th { background-color: #161b22; color: #8b949e; }
         tr:nth-child(even) { background-color: #161b22; }
-        
         .green { color: #3fb950; font-weight: bold; }
         .red { color: #f85149; font-weight: bold; }
         .neutral { color: #8b949e; }
-        
         .setup-card { background: #161b22; border: 1px solid #30363d; padding: 15px; margin-bottom: 10px; border-radius: 8px; }
         .setup-title { font-size: 16px; font-weight: bold; margin-bottom: 8px; border-bottom: 1px solid #30363d; padding-bottom: 5px;}
         .setup-data { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 13px;}
         .badge { padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: bold;}
         .badge-long { background: #238636; color: white;}
         .badge-short { background: #da3633; color: white;}
-        
-        /* استایل تب نمودار */
         .chart-controls { display: flex; justify-content: space-between; margin-bottom: 10px; gap: 10px; }
-        select { padding: 8px; font-size: 14px; background: #161b22; color: white; border: 1px solid #30363d; border-radius: 5px; width: 50%;}
-        #chart-container { width: 100%; height: 400px; background: #161b22; border: 1px solid #30363d; border-radius: 8px; position: relative; }
+        select { padding: 8px; font-size: 14px; background: #161b22; color: white; border: 1px solid #30363d; border-radius: 5px; width: 48%;}
+        #chart-container { width: 100%; height: 400px; background: #161b22; border: 1px solid #30363d; border-radius: 8px; }
     </style>
 </head>
 <body>
@@ -47,34 +41,26 @@
         <button class="tab-btn" onclick="openTab('tab3', this)">نمودار و روند</button>
     </div>
 
-    <!-- تب ۱: جدول -->
     <div id="tab1" class="tab-content active">
         <div style="overflow-x: auto;">
             <table>
-                <thead>
-                    <tr>
-                        <th>نماد</th>
-                        <th>قیمت</th>
-                        <th>تغییرات</th>
-                        <th>سیگنال</th>
-                        <th>RSI</th>
-                    </tr>
-                </thead>
+                <thead><tr><th>نماد</th><th>قیمت</th><th>تغییرات</th><th>سیگنال</th><th>RSI</th></tr></thead>
                 <tbody id="table-body"></tbody>
             </table>
         </div>
     </div>
 
-    <!-- تب ۲: ستاپ ها -->
     <div id="tab2" class="tab-content">
         <div id="setup-container"></div>
     </div>
 
-    <!-- تب ۳: نمودار حرفه‌ای -->
     <div id="tab3" class="tab-content">
         <div class="chart-controls">
             <select id="coin-selector" onchange="updateChart()"></select>
-            <select id="timeframe-selector" onchange="updateChart()">
+            <select id="timeframe-selector">
+                <option value="Min1">۱ دقیقه</option>
+                <option value="Min3">۳ دقیقه</option>
+                <option value="Min5">۵ دقیقه</option>
                 <option value="Min15">۱۵ دقیقه</option>
                 <option value="Min60">۱ ساعت</option>
                 <option value="Hour4">۴ ساعت</option>
@@ -82,148 +68,94 @@
             </select>
         </div>
         <div id="chart-container"></div>
+        <p style="font-size:10px; color:#8b949e; text-align:center; margin-top:5px;">* نمودار بر اساس اطلاعات آخرین آپدیت کولب نمایش داده می‌شود.</p>
     </div>
 
     <script>
         let chart = null;
         let candlestickSeries = null;
         let emaSeries = null;
+        let chartDataCache = {};
 
-        // مدیریت تب ها
         function openTab(tabName, btn) {
             document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
             document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
             document.getElementById(tabName).classList.add('active');
             btn.classList.add('active');
-            
             if(tabName === 'tab3' && !chart) {
                 initChart();
                 updateChart();
             }
         }
 
-        // دریافت دیتای اصلی
         fetch('data.json?t=' + new Date().getTime())
             .then(res => res.json())
             .then(data => {
                 document.getElementById('update-time').innerText = 'آخرین آپدیت: ' + data.updated;
-                
                 const tbody = document.getElementById('table-body');
-                tbody.innerHTML = '';
                 data.rows.forEach(coin => {
                     const tr = document.createElement('tr');
                     const changeClass = coin.change24h >= 0 ? 'green' : 'red';
                     const sigClass = coin.signal.includes('خرید') ? 'green' : (coin.signal.includes('فروش') ? 'red' : 'neutral');
-                    tr.innerHTML = `
-                        <td><b>${coin.symbol.replace('_USDT', '')}</b></td>
-                        <td>${coin.last}</td>
-                        <td class="${changeClass}">${coin.change24h}%</td>
-                        <td class="${sigClass}">${coin.signal}</td>
-                        <td>${coin.rsi}</td>
-                    `;
+                    tr.innerHTML = `<td><b>${coin.symbol.replace('_USDT', '')}</b></td><td>${coin.last}</td><td class="${changeClass}">${coin.change24h}%</td><td class="${sigClass}">${coin.signal}</td><td>${coin.rsi}</td>`;
                     tbody.appendChild(tr);
                 });
 
                 const setupBox = document.getElementById('setup-container');
                 const activeSetups = data.rows.filter(c => c.signal_type !== 'neutral');
-                if(activeSetups.length === 0) setupBox.innerHTML = "<p style='text-align:center'>ستاپی وجود ندارد.</p>";
-                
                 activeSetups.forEach(c => {
                     const isLong = c.signal_type === 'long';
-                    const div = document.createElement('div');
-                    div.className = "setup-card";
-                    div.innerHTML = `
-                        <div class="setup-title">${c.symbol.replace('_USDT', '')} 
-                            <span class="badge ${isLong ? 'badge-long' : 'badge-short'}">${isLong ? 'LONG (خرید)' : 'SHORT (فروش)'}</span>
-                        </div>
-                        <div class="setup-data">
-                            <div>ورود: <b>${isLong ? c.entry_long : c.entry_short}</b></div>
-                            <div>حد ضرر: <b class="red">${isLong ? c.sl_long : c.sl_short}</b></div>
-                            <div>تارگت ۱: <b class="green">${isLong ? (c.entry_long * 1.02).toFixed(4) : (c.entry_short * 0.98).toFixed(4)}</b></div>
-                            <div>تارگت ۲: <b class="green">${isLong ? (c.entry_long * 1.05).toFixed(4) : (c.entry_short * 0.95).toFixed(4)}</b></div>
-                        </div>
-                    `;
-                    setupBox.appendChild(div);
+                    setupBox.innerHTML += `<div class="setup-card"><div class="setup-title">${c.symbol.replace('_USDT', '')} <span class="badge ${isLong ? 'badge-long' : 'badge-short'}">${isLong ? 'LONG (خرید)' : 'SHORT (فروش)'}</span></div><div class="setup-data"><div>ورود: <b>${isLong ? c.entry_long : c.entry_short}</b></div><div>حد ضرر: <b class="red">${isLong ? c.sl_long : c.sl_short}</b></div><div>تارگت ۱: <b class="green">${isLong ? (c.entry_long * 1.02).toFixed(4) : (c.entry_short * 0.98).toFixed(4)}</b></div><div>تارگت ۲: <b class="green">${isLong ? (c.entry_long * 1.05).toFixed(4) : (c.entry_short * 0.95).toFixed(4)}</b></div></div></div>`;
                 });
 
                 const selector = document.getElementById('coin-selector');
-                selector.innerHTML = '';
                 data.rows.forEach(c => {
-                    const opt = document.createElement('option');
-                    opt.value = c.symbol;
-                    opt.text = c.symbol.replace('_USDT', '');
-                    selector.appendChild(opt);
+                    selector.innerHTML += `<option value="${c.symbol}">${c.symbol.replace('_USDT', '')}</option>`;
                 });
             });
 
-        // رسم نمودار حرفه ای (TradingView Lightweight)
-        function initChart() {
-            const container = document.getElementById('chart-container');
-            chart = LightweightCharts.createChart(container, {
-                layout: { background: { color: '#161b22' }, textColor: '#c9d1d9' },
-                grid: { vertLines: { color: '#30363d' }, horzLines: { color: '#30363d' } },
-                crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
-                rightPriceScale: { borderColor: '#30363d' },
-                timeScale: { borderColor: '#30363d', timeVisible: true },
-            });
-            
-            // سری کندل استیک (شمعی)
-            candlestickSeries = chart.addCandlestickSeries({
-                upColor: '#3fb950', downColor: '#f85149', borderVisible: false,
-                wickUpColor: '#3fb950', wickDownColor: '#f85149'
-            });
-
-            // سری خط روند (EMA 20)
-            emaSeries = chart.addLineSeries({
-                color: '#f5d061', lineWidth: 2, title: 'EMA Trend'
-            });
+        async function loadChartFile() {
+            if(Object.keys(chartDataCache).length > 0) return;
+            const res = await fetch('chart_data.json?t=' + new Date().getTime());
+            chartDataCache = await res.json();
         }
 
-        // آپدیت نمودار بر اساس ارز و تایم فریم
+        function initChart() {
+            chart = LightweightCharts.createChart(document.getElementById('chart-container'), {
+                layout: { background: { color: '#161b22' }, textColor: '#c9d1d9' },
+                grid: { vertLines: { color: '#30363d' }, horzLines: { color: '#30363d' } },
+                rightPriceScale: { borderColor: '#30363d' }, timeScale: { borderColor: '#30363d', timeVisible: true }
+            });
+            candlestickSeries = chart.addCandlestickSeries({ upColor: '#3fb950', downColor: '#f85149', borderVisible: false, wickUpColor: '#3fb950', wickDownColor: '#f85149' });
+            emaSeries = chart.addLineSeries({ color: '#f5d061', lineWidth: 2 });
+        }
+
         async function updateChart() {
             const symbol = document.getElementById('coin-selector').value;
-            const interval = document.getElementById('timeframe-selector').value;
             if(!symbol || !chart) return;
-
-            try {
-                const res = await fetch(`https://contract.mexc.com/api/v1/contract/kline/${symbol}?interval=${interval}`);
-                const json = await res.json();
-                const d = json.data;
-                
-                const klines = [];
-                const emaData = [];
-                const closes = [];
-                const period = 20; // دوره EMA
-
-                for(let i=0; i<d.close.length; i++) {
-                    const time = d.time[i] / 1000;
-                    klines.push({
-                        time: time,
-                        open: d.open[i],
-                        high: d.high[i],
-                        low: d.low[i],
-                        close: d.close[i]
-                    });
-
-                    // محاسبه EMA
-                    closes.push(d.close[i]);
-                    if (closes.length >= period) {
-                        let sum = 0;
-                        for (let j = closes.length - period; j < closes.length; j++) {
-                            sum += closes[j];
-                        }
-                        const sma = sum / period;
-                        emaData.push({ time: time, value: sma });
-                    }
-                }
-                
-                // فقط ۱۰۰ کندل آخر را نشان بده
-                candlestickSeries.setData(klines.slice(-100));
-                emaSeries.setData(emaData.slice(-100));
+            await loadChartFile(); // اطمینان از لود فایل
+            
+            const klines = chartDataCache[symbol] || [];
+            if(klines.length === 0) {
                 chart.timeScale().fitContent();
-            } catch (e) {
-                console.log("خطا در دریافت نمودار", e);
+                return; // داده ای برای این ارز نیست
             }
+
+            // تبدیل فرمت داده ها برای کتابخانه نمودار
+            const formattedKlines = klines.map(k => ({ time: k.t, open: k.o, high: k.h, low: k.l, close: k.c }));
+            
+            // محاسبه خط روند (EMA)
+            const emaData = [];
+            const period = 20;
+            for(let i=period; i<formattedKlines.length; i++) {
+                let sum = 0;
+                for(let j=i-period; j<i; j++) sum += formattedKlines[j].close;
+                emaData.push({ time: formattedKlines[i].time, value: sum/period });
+            }
+
+            candlestickSeries.setData(formattedKlines);
+            emaSeries.setData(emaData);
+            chart.timeScale().fitContent();
         }
     </script>
 </body>
