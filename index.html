@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <title>ترمینال حرفه‌ای MEXC</title>
+    <!-- کتابخانه نمودار حرفه ای تریدینگ ویو -->
     <script src="https://unpkg.com/lightweight-charts/dist/lightweight-charts.standalone.production.js"></script>
     <style>
         body { font-family: Tahoma, sans-serif; background-color: #0d1117; color: #c9d1d9; padding: 10px; margin: 0; }
@@ -28,7 +29,9 @@
         .badge-short { background: #da3633; color: white;}
         .chart-controls { display: flex; justify-content: space-between; margin-bottom: 10px; gap: 10px; }
         select { padding: 8px; font-size: 14px; background: #161b22; color: white; border: 1px solid #30363d; border-radius: 5px; width: 48%;}
-        #chart-container { width: 100%; height: 400px; background: #161b22; border: 1px solid #30363d; border-radius: 8px; }
+        /* استایل های چارت و RSI */
+        #chart-container { width: 100%; height: 350px; background: #161b22; border: 1px solid #30363d; border-radius: 8px; margin-bottom: 5px;}
+        #rsi-container { width: 100%; height: 150px; background: #161b22; border: 1px solid #30363d; border-radius: 8px; }
     </style>
 </head>
 <body>
@@ -38,7 +41,7 @@
     <div class="tabs">
         <button class="tab-btn active" onclick="openTab('tab1', this)">اسکنر</button>
         <button class="tab-btn" onclick="openTab('tab2', this)">ستاپ‌ها</button>
-        <button class="tab-btn" onclick="openTab('tab3', this)">نمودار و روند</button>
+        <button class="tab-btn" onclick="openTab('tab3', this)">نمودار و تحلیل</button>
     </div>
 
     <div id="tab1" class="tab-content active">
@@ -57,7 +60,7 @@
     <div id="tab3" class="tab-content">
         <div class="chart-controls">
             <select id="coin-selector" onchange="updateChart()"></select>
-            <select id="timeframe-selector">
+            <select id="timeframe-selector" onchange="updateChart()">
                 <option value="Min1">۱ دقیقه</option>
                 <option value="Min3">۳ دقیقه</option>
                 <option value="Min5">۵ دقیقه</option>
@@ -68,13 +71,12 @@
             </select>
         </div>
         <div id="chart-container"></div>
-        <p style="font-size:10px; color:#8b949e; text-align:center; margin-top:5px;">* نمودار بر اساس اطلاعات آخرین آپدیت کولب نمایش داده می‌شود.</p>
+        <div id="rsi-container"></div>
     </div>
 
     <script>
-        let chart = null;
-        let candlestickSeries = null;
-        let emaSeries = null;
+        let chart = null, candlestickSeries = null, emaSeries = null, fibLines = [];
+        let rsiChart = null, rsiSeries = null, rsiEmaSeries = null;
         let chartDataCache = {};
 
         function openTab(tabName, btn) {
@@ -83,7 +85,7 @@
             document.getElementById(tabName).classList.add('active');
             btn.classList.add('active');
             if(tabName === 'tab3' && !chart) {
-                initChart();
+                initCharts();
                 updateChart();
             }
         }
@@ -120,41 +122,110 @@
             chartDataCache = await res.json();
         }
 
-        function initChart() {
+        // محاسبه RSI
+        function calcRSI(closes, period = 14) {
+            let rsiData = [];
+            for (let i = period; i < closes.length; i++) {
+                let gain = 0, loss = 0;
+                for (let j = i - period + 1; j <= i; j++) {
+                    let diff = closes[j] - closes[j - 1];
+                    if (diff >= 0) gain += diff;
+                    else loss -= diff;
+                }
+                let rs = (gain / period) / (loss / period || 1);
+                rsiData.push(100 - (100 / (1 + rs)));
+            }
+            return rsiData;
+        }
+
+        function initCharts() {
+            // چارت اصلی
             chart = LightweightCharts.createChart(document.getElementById('chart-container'), {
                 layout: { background: { color: '#161b22' }, textColor: '#c9d1d9' },
                 grid: { vertLines: { color: '#30363d' }, horzLines: { color: '#30363d' } },
                 rightPriceScale: { borderColor: '#30363d' }, timeScale: { borderColor: '#30363d', timeVisible: true }
             });
-            candlestickSeries = chart.addCandlestickSeries({ upColor: '#3fb950', downColor: '#f85149', borderVisible: false, wickUpColor: '#3fb950', wickDownColor: '#f85149' });
-            emaSeries = chart.addLineSeries({ color: '#f5d061', lineWidth: 2 });
+            candlestickSeries = chart.addCandlestickSeries({ upColor: '#3fb950', downColor: '#f85149', borderVisible: false });
+            emaSeries = chart.addLineSeries({ color: '#f5d061', lineWidth: 2, title: 'EMA 20' });
+
+            // چارت RSI
+            rsiChart = LightweightCharts.createChart(document.getElementById('rsi-container'), {
+                layout: { background: { color: '#161b22' }, textColor: '#c9d1d9' },
+                grid: { vertLines: { color: '#30363d' }, horzLines: { color: '#30363d' } },
+                rightPriceScale: { borderColor: '#30363d' }, timeScale: { borderColor: '#30363d', timeVisible: true }
+            });
+            rsiSeries = rsiChart.addLineSeries({ color: '#58a6ff', lineWidth: 2, title: 'RSI' });
+            rsiEmaSeries = rsiChart.addLineSeries({ color: '#f5d061', lineWidth: 1, title: 'RSI EMA' });
+
+            // سینک کردن زمان دو چارت
+            chart.timeScale().subscribeVisibleTimeRangeChange((timeRange) => {
+                rsiChart.timeScale().setVisibleRange(timeRange);
+            });
+            rsiChart.timeScale().subscribeVisibleTimeRangeChange((timeRange) => {
+                chart.timeScale().setVisibleRange(timeRange);
+            });
         }
 
         async function updateChart() {
             const symbol = document.getElementById('coin-selector').value;
+            const tf = document.getElementById('timeframe-selector').value;
             if(!symbol || !chart) return;
-            await loadChartFile(); // اطمینان از لود فایل
-            
-            const klines = chartDataCache[symbol] || [];
-            if(klines.length === 0) {
-                chart.timeScale().fitContent();
-                return; // داده ای برای این ارز نیست
-            }
+            await loadChartFile(); 
 
-            // تبدیل فرمت داده ها برای کتابخانه نمودار
+            const klines = (chartDataCache[symbol] && chartDataCache[symbol][tf]) ? chartDataCache[symbol][tf] : [];
+            if(klines.length === 0) return;
+
             const formattedKlines = klines.map(k => ({ time: k.t, open: k.o, high: k.h, low: k.l, close: k.c }));
             
-            // محاسبه خط روند (EMA)
+            // خط روند EMA
             const emaData = [];
-            const period = 20;
-            for(let i=period; i<formattedKlines.length; i++) {
+            const closes = formattedKlines.map(k => k.close);
+            for(let i=20; i<formattedKlines.length; i++) {
                 let sum = 0;
-                for(let j=i-period; j<i; j++) sum += formattedKlines[j].close;
-                emaData.push({ time: formattedKlines[i].time, value: sum/period });
+                for(let j=i-20; j<i; j++) sum += closes[j];
+                emaData.push({ time: formattedKlines[i].time, value: sum/20 });
             }
-
             candlestickSeries.setData(formattedKlines);
             emaSeries.setData(emaData);
+
+            // رسم RSI
+            const rsiVals = calcRSI(closes);
+            const rsiData = rsiVals.map((val, idx) => ({ time: formattedKlines[idx + 14].time, value: val }));
+            rsiSeries.setData(rsiData);
+
+            // خط روند روی RSI
+            const rsiEmaData = [];
+            for(let i=9; i<rsiData.length; i++) {
+                let sum = 0;
+                for(let j=i-9; j<i; j++) sum += rsiData[j].value;
+                rsiEmaData.push({ time: rsiData[i].time, value: sum/9 });
+            }
+            rsiEmaSeries.setData(rsiEmaData);
+
+            // --- اعمال فیبوناچی ---
+            // پاک کردن فیبوهای قبلی
+            fibLines.forEach(line => candlestickSeries.removePriceLine(line));
+            fibLines = [];
+            
+            const recentHigh = Math.max(...formattedKlines.slice(-50).map(k => k.high));
+            const recentLow = Math.min(...formattedKlines.slice(-50).map(k => k.low));
+            const diff = recentHigh - recentLow;
+            const levels = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1];
+            const colors = ['#f85149', '#ff9f43', '#f5d061', '#3fb950', '#58a6ff', '#a371f7', '#c9d1d9'];
+
+            levels.forEach((lvl, index) => {
+                const price = recentHigh - (diff * lvl);
+                const fibLine = candlestickSeries.createPriceLine({
+                    price: price,
+                    color: colors[index],
+                    lineWidth: 1,
+                    lineStyle: LightweightCharts.LineStyle.Dashed,
+                    axisLabelVisible: true,
+                    title: `Fib ${lvl}`
+                });
+                fibLines.push(fibLine);
+            });
+
             chart.timeScale().fitContent();
         }
     </script>
