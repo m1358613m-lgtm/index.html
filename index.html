@@ -1,32 +1,63 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
-<meta charset="utf-8">
-<title>اسکن MEXC</title>
-<style>
-body{font-family:sans-serif;padding:16px;background:#111;color:#eee}
-table{border-collapse:collapse;width:100%;margin-top:12px}
-td,th{border:1px solid #444;padding:8px;text-align:center}
-th{background:#222}
-</style>
-<h2>اسکن فیوچرز MEXC</h2>
-<p id="t">در حال بارگذاری...</p>
-<table>
-  <thead><tr><th>نماد</th><th>قیمت</th><th>حجم(M USDT)</th><th>اسپرد%</th><th>ATR%</th></tr></thead>
-  <tbody id="tb"></tbody>
-</table>
-<script>
-fetch("data.json?t="+Date.now())
-  .then(r=>r.json())
-  .then(d=>{
-    document.getElementById("t").textContent = "آخرین به‌روزرسانی: " + (d.updated || "-");
-    const tb = document.getElementById("tb");
-    if(!d.rows.length){ tb.innerHTML = '<tr><td colspan="5">هنوز داده‌ای نیست — از تب Actions اجرا کن</td></tr>'; return; }
-    d.rows.forEach(x=>{
-      const tr = document.createElement("tr");
-      tr.innerHTML = `<td>${x.symbol}</td><td>${x.last}</td><td>${x.vol24M}</td><td>${x.spread}</td><td>${x.atr}</td>`;
-      tb.appendChild(tr);
-    });
-  })
-  .catch(e=>document.getElementById("t").textContent = "خطا: "+e);
-</script>
+<head>
+    <meta charset="utf-8">
+    <title>اسکنر MEXC</title>
+    <style>
+        body { font-family: Tahoma, sans-serif; background-color: #121212; color: #ffffff; padding: 15px; }
+        h2 { text-align: center; color: #00d2ff; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 14px; }
+        th, td { border: 1px solid #333; padding: 8px; text-align: center; }
+        th { background-color: #1e1e1e; color: #aaa; }
+        tr:nth-child(even) { background-color: #1a1a1a; }
+        .green { color: #00ff88; }
+        .red { color: #ff4444; }
+        .time { text-align: center; font-size: 12px; color: #888; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+    <h2>اسکنر فیوچرز MEXC</h2>
+    <div class="time" id="update-time">در حال بارگذاری...</div>
+    <table>
+        <thead>
+            <tr>
+                <th>نماد</th>
+                <th>قیمت</th>
+                <th>تغییرات 24h</th>
+                <th>حجم (M)</th>
+                <th>ATR%</th>
+            </tr>
+        </thead>
+        <tbody id="table-body">
+            <!-- داده ها اینجا قرار می گیرند -->
+        </tbody>
+    </table>
+
+    <script>
+        fetch('data.json?t=' + new Date().getTime())
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('update-time').innerText = 'آخرین آپدیت: ' + data.updated;
+                const tbody = document.getElementById('table-body');
+                tbody.innerHTML = '';
+                
+                data.rows.forEach(coin => {
+                    const tr = document.createElement('tr');
+                    const changeClass = coin.change24h >= 0 ? 'green' : 'red';
+                    
+                    tr.innerHTML = `
+                        <td><b>${coin.symbol.replace('_USDT', '')}</b></td>
+                        <td>${coin.last}</td>
+                        <td class="${changeClass}">${coin.change24h}%</td>
+                        <td>${coin.vol24M}</td>
+                        <td>${coin.atr}%</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            })
+            .catch(error => {
+                document.getElementById('update-time').innerText = 'خطا در خواندن اطلاعات!';
+            });
+    </script>
+</body>
 </html>
