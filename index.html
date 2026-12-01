@@ -64,8 +64,8 @@
     </div>
 
     <script>
-        // ⚠️ آدرس Cloudflare خود را در اینجا قرار دهید (بدون /api در انتها)
-        const API_BASE = "https://shakil.m1358613m.workers.dev/api";
+        // استفاده از سرور واسط برای دور زدن فیلترها
+        const API_BASE = "https://corsproxy.io/?https://contract.mexc.com/api/v1";
         
         let allTickers = [];
         let isSelectorPopulated = false;
@@ -96,7 +96,7 @@
                 renderSetups();
                 populateSelector();
             } catch (e) {
-                document.getElementById('status-bar').innerText = "خطا در اتصال به سرور";
+                document.getElementById('status-bar').innerText = "خطا در اتصال به سرور (لطفاً VPN را روشن کنید)";
                 document.getElementById('status-bar').style.color = "#f85149";
             }
         }
