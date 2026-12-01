@@ -19,7 +19,6 @@
         tr:nth-child(even) { background-color: #161b22; }
         .green { color: #3fb950; font-weight: bold; }
         .red { color: #f85149; font-weight: bold; }
-        .neutral { color: #8b949e; }
         .setup-card { background: #161b22; border: 1px solid #30363d; padding: 15px; margin-bottom: 10px; border-radius: 8px; }
         .setup-title { font-size: 16px; font-weight: bold; margin-bottom: 8px; border-bottom: 1px solid #30363d; padding-bottom: 5px;}
         .setup-data { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 13px;}
@@ -64,8 +63,8 @@
     </div>
 
     <script>
-        // استفاده از سرور واسط برای دور زدن فیلترها
-        const API_BASE = "https://corsproxy.io/?https://contract.mexc.com/api/v1";
+        // سرور واسط رایگان و بدون نیاز به کلید
+        const API_BASE = "https://api.allorigins.win/raw?url=https://contract.mexc.com/api/v1";
         
         let allTickers = [];
         let isSelectorPopulated = false;
@@ -96,7 +95,7 @@
                 renderSetups();
                 populateSelector();
             } catch (e) {
-                document.getElementById('status-bar').innerText = "خطا در اتصال به سرور (لطفاً VPN را روشن کنید)";
+                document.getElementById('status-bar').innerText = "خطا در اتصال (VPN را روشن کنید)";
                 document.getElementById('status-bar').style.color = "#f85149";
             }
         }
