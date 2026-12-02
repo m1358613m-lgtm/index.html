@@ -1,1 +1,138 @@
-{"updated": "2026-11-30 08:18:41", "rows": [{"symbol": "BTC_USDT", "last": 59571.1, "vol24M": 3781.17, "atr": 0.31, "change24h": 0.14, "funding": 0.0038, "signal": "خرید 🟢", "signal_type": "long", "rsi": 15.8, "entry_long": 59566.1, "sl_long": 59288.0429, "entry_short": 59566.1, "sl_short": 59844.1571}, {"symbol": "ZEC_USDT", "last": 755.03, "vol24M": 1220.22, "atr": 0.76, "change24h": 4.95, "funding": 0.01, "signal": "خرید 🟢", "signal_type": "long", "rsi": 27.8, "entry_long": 754.85, "sl_long": 746.2154, "entry_short": 754.85, "sl_short": 763.4846}, {"symbol": "ETH_USDT", "last": 1660.96, "vol24M": 861.73, "atr": 0.36, "change24h": 0.57, "funding": 0.0071, "signal": "خرید 🟢", "signal_type": "long", "rsi": 19.1, "entry_long": 1660.95, "sl_long": 1652.0068, "entry_short": 1660.95, "sl_short": 1669.8932}, {"symbol": "SOL_USDT", "last": 71.61, "vol24M": 757.53, "atr": 0.34, "change24h": 1.0, "funding": 0.01, "signal": "خرید 🟢", "signal_type": "long", "rsi": 36.0, "entry_long": 71.62, "sl_long": 71.2557, "entry_short": 71.62, "sl_short": 71.9843}, {"symbol": "SKHYNIXSTOCK_USDT", "last": 924.02, "vol24M": 281.11, "atr": 0.64, "change24h": 8.14, "funding": 0.0295, "signal": "خرید 🟢", "signal_type": "long", "rsi": 67.2, "entry_long": 924.02, "sl_long": 915.0939, "entry_short": 924.02, "sl_short": 932.9461}, {"symbol": "SILVER_USDT", "last": 44.18, "vol24M": 201.93, "atr": 0.46, "change24h": 0.68, "funding": 0.0, "signal": "خرید 🟢", "signal_type": "long", "rsi": 41.1, "entry_long": 44.18, "sl_long": 43.8757, "entry_short": 44.18, "sl_short": 44.4843}, {"symbol": "EVAA_USDT", "last": 9.3663, "vol24M": 192.87, "atr": 11.05, "change24h": 429.76, "funding": 0.1191, "signal": "خرید 🟢", "signal_type": "long", "rsi": 30.3, "entry_long": 9.24, "sl_long": 7.7086, "entry_short": 9.24, "sl_short": 10.7714}, {"symbol": "SOXL_USDT", "last": 39.24, "vol24M": 192.49, "atr": 1.21, "change24h": 5.63, "funding": 0.0, "signal": "خرید 🟢", "signal_type": "long", "rsi": 55.6, "entry_long": 39.24, "sl_long": 38.5254, "entry_short": 39.24, "sl_short": 39.9546}, {"symbol": "XRP_USDT", "last": 0.9433, "vol24M": 151.53, "atr": 0.34, "change24h": 1.11, "funding": 0.0064, "signal": "خرید 🟢", "signal_type": "long", "rsi": 49.5, "entry_long": 0.9433, "sl_long": 0.9385, "entry_short": 0.9433, "sl_short": 0.9481}, {"symbol": "MUSTOCK_USDT", "last": 678.18, "vol24M": 142.34, "atr": 0.54, "change24h": 3.68, "funding": 0.0, "signal": "خرید 🟢", "signal_type": "long", "rsi": 53.8, "entry_long": 678.42, "sl_long": 672.8989, "entry_short": 678.42, "sl_short": 683.9411}, {"symbol": "NVIDIA_USDT", "last": 151.44, "vol24M": 74.35, "atr": 0.38, "change24h": 0.6, "funding": 0.02, "signal": "خرید 🟢", "signal_type": "long", "rsi": 61.0, "entry_long": 151.46, "sl_long": 150.5889, "entry_short": 151.46, "sl_short": 152.3311}, {"symbol": "PEPE_USDT", "last": 3.5221e-06, "vol24M": 59.41, "atr": 0.54, "change24h": 4.77, "funding": 0.01, "signal": "خرید 🟢", "signal_type": "long", "rsi": 49.3, "entry_long": 0.0, "sl_long": 0.0, "entry_short": 0.0, "sl_short": 0.0}, {"symbol": "HYPE_USDT", "last": 66.651, "vol24M": 48.89, "atr": 0.6, "change24h": 5.7, "funding": 0.005, "signal": "خرید 🟢", "signal_type": "long", "rsi": 36.0, "entry_long": 66.651, "sl_long": 66.0501, "entry_short": 66.651, "sl_short": 67.2519}, {"symbol": "TAO_USDT", "last": 184.43, "vol24M": 37.14, "atr": 0.48, "change24h": 1.97, "funding": 0.005, "signal": "خرید 🟢", "signal_type": "long", "rsi": 41.8, "entry_long": 184.43, "sl_long": 183.1143, "entry_short": 184.43, "sl_short": 185.7457}, {"symbol": "SUI_USDT", "last": 0.6555, "vol24M": 36.05, "atr": 0.41, "change24h": 0.35, "funding": 0.0098, "signal": "خرید 🟢", "signal_type": "long", "rsi": 42.8, "entry_long": 0.6555, "sl_long": 0.6515, "entry_short": 0.6555, "sl_short": 0.6595}, {"symbol": "DOGE_USDT", "last": 0.05785, "vol24M": 35.69, "atr": 0.37, "change24h": 2.19, "funding": 0.01, "signal": "خرید 🟢", "signal_type": "long", "rsi": 59.6, "entry_long": 0.0578, "sl_long": 0.0575, "entry_short": 0.0578, "sl_short": 0.0582}, {"symbol": "SNDKSTOCK_USDT", "last": 91.19, "vol24M": 35.54, "atr": 0.61, "change24h": 4.54, "funding": 0.0, "signal": "خرید 🟢", "signal_type": "long", "rsi": 62.7, "entry_long": 91.19, "sl_long": 90.3564, "entry_short": 91.19, "sl_short": 92.0236}, {"symbol": "ANTHROPIC_USDT", "last": 94.72, "vol24M": 21.39, "atr": 0.57, "change24h": 2.05, "funding": -0.039, "signal": "خرید 🟢", "signal_type": "long", "rsi": 45.3, "entry_long": 94.72, "sl_long": 93.9143, "entry_short": 94.72, "sl_short": 95.5257}, {"symbol": "NEAR_USDT", "last": 2.976, "vol24M": 20.47, "atr": 0.61, "change24h": 1.19, "funding": 0.01, "signal": "خرید 🟢", "signal_type": "long", "rsi": 47.4, "entry_long": 2.977, "sl_long": 2.9497, "entry_short": 2.977, "sl_short": 3.0043}, {"symbol": "ENA_USDT", "last": 0.10052, "vol24M": 20.42, "atr": 0.69, "change24h": 0.24, "funding": 0.005, "signal": "خرید 🟢", "signal_type": "long", "rsi": 54.2, "entry_long": 0.1005, "sl_long": 0.0995, "entry_short": 0.1005, "sl_short": 0.1016}, {"symbol": "SKHYSTOCK_USDT", "last": 126.68, "vol24M": 19.66, "atr": 0.6, "change24h": 4.21, "funding": 0.0, "signal": "خرید 🟢", "signal_type": "long", "rsi": 60.8, "entry_long": 126.68, "sl_long": 125.5325, "entry_short": 126.68, "sl_short": 127.8275}, {"symbol": "SAMSUNGSTOCK_USDT", "last": 143.43, "vol24M": 19.57, "atr": 0.43, "change24h": 4.79, "funding": 0.0217, "signal": "خرید 🟢", "signal_type": "long", "rsi": 68.9, "entry_long": 143.43, "sl_long": 142.4946, "entry_short": 143.43, "sl_short": 144.3654}, {"symbol": "USOIL_USDT", "last": 83.76, "vol24M": 19.38, "atr": 0.31, "change24h": 0.75, "funding": 0.0, "signal": "خرید 🟢", "signal_type": "long", "rsi": 35.9, "entry_long": 83.76, "sl_long": 83.3657, "entry_short": 83.76, "sl_short": 84.1543}, {"symbol": "SOXS_USDT", "last": 49.59, "vol24M": 29.5, "atr": 1.29, "change24h": -5.64, "funding": -0.032, "signal": "فروش 🔴", "signal_type": "short", "rsi": 43.8, "entry_long": 49.49, "sl_long": 48.53, "entry_short": 49.49, "sl_short": 50.45}, {"symbol": "LINK_USDT", "last": 9.081, "vol24M": 28.14, "atr": 0.42, "change24h": -2.16, "funding": 0.0086, "signal": "خنثی ⚪", "signal_type": "neutral", "rsi": 30.8, "entry_long": 9.08, "sl_long": 9.0222, "entry_short": 9.08, "sl_short": 9.1378}, {"symbol": "XLM_USDT", "last": 0.12236, "vol24M": 20.41, "atr": 0.35, "change24h": -0.33, "funding": -0.0116, "signal": "خنثی ⚪", "signal_type": "neutral", "rsi": 53.6, "entry_long": 0.1224, "sl_long": 0.1217, "entry_short": 0.1224, "sl_short": 0.123}, {"symbol": "KORU_USDT", "last": 7.109, "vol24M": 19.48, "atr": 0.9, "change24h": 13.22, "funding": 0.0, "signal": "خنثی ⚪", "signal_type": "neutral", "rsi": 78.4, "entry_long": 7.11, "sl_long": 7.0143, "entry_short": 7.11, "sl_short": 7.2057}, {"symbol": "HBAR_USDT", "last": 0.05186, "vol24M": 18.91, "atr": 0.43, "change24h": 0.08, "funding": 0.0024, "signal": "خنثی ⚪", "signal_type": "neutral", "rsi": 61.1, "entry_long": 0.0519, "sl_long": 0.0515, "entry_short": 0.0519, "sl_short": 0.0522}]}
+{
+  "updated": "2026-12-02T02:24:04.978386Z",
+  "rows": [
+    {
+      "symbol": "BTC_USDT",
+      "last": 59718.5,
+      "vol24M": 4144.4,
+      "spread": 0.0,
+      "atr": 0.32
+    },
+    {
+      "symbol": "ZEC_USDT",
+      "last": 806.51,
+      "vol24M": 1206.11,
+      "spread": 0.001,
+      "atr": 0.83
+    },
+    {
+      "symbol": "ETH_USDT",
+      "last": 1660.5,
+      "vol24M": 945.84,
+      "spread": 0.001,
+      "atr": 0.34
+    },
+    {
+      "symbol": "SOXL_USDT",
+      "last": 43.12,
+      "vol24M": 885.81,
+      "spread": 0.023,
+      "atr": 1.37
+    },
+    {
+      "symbol": "SOL_USDT",
+      "last": 72.32,
+      "vol24M": 588.33,
+      "spread": 0.014,
+      "atr": 0.34
+    },
+    {
+      "symbol": "SKHYNIXSTOCK_USDT",
+      "last": 982.25,
+      "vol24M": 411.47,
+      "spread": 0.001,
+      "atr": 1.0
+    },
+    {
+      "symbol": "SILVER_USDT",
+      "last": 42.62,
+      "vol24M": 339.17,
+      "spread": 0.023,
+      "atr": 0.54
+    },
+    {
+      "symbol": "XAU_USDT",
+      "last": 3586.0,
+      "vol24M": 292.46,
+      "spread": 0.0,
+      "atr": 0.27
+    },
+    {
+      "symbol": "MUSTOCK_USDT",
+      "last": 720.65,
+      "vol24M": 281.09,
+      "spread": 0.001,
+      "atr": 0.69
+    },
+    {
+      "symbol": "NVIDIA_USDT",
+      "last": 156.59,
+      "vol24M": 179.67,
+      "spread": 0.006,
+      "atr": 0.37
+    },
+    {
+      "symbol": "XRP_USDT",
+      "last": 0.9442,
+      "vol24M": 179.17,
+      "spread": 0.011,
+      "atr": 0.28
+    },
+    {
+      "symbol": "EVAA_USDT",
+      "last": 13.4005,
+      "vol24M": 128.22,
+      "spread": 0.016,
+      "atr": 2.74
+    },
+    {
+      "symbol": "SOXS_USDT",
+      "last": 43.85,
+      "vol24M": 127.03,
+      "spread": 0.023,
+      "atr": 1.18
+    },
+    {
+      "symbol": "SNDKSTOCK_USDT",
+      "last": 90.62,
+      "vol24M": 112.27,
+      "spread": 0.011,
+      "atr": 0.89
+    },
+    {
+      "symbol": "XAUT_USDT",
+      "last": 3575.02,
+      "vol24M": 90.44,
+      "spread": 0.0,
+      "atr": 0.24
+    },
+    {
+      "symbol": "ANTHROPIC_USDT",
+      "last": 108.7,
+      "vol24M": 84.13,
+      "spread": 0.009,
+      "atr": 0.81
+    },
+    {
+      "symbol": "KORU_USDT",
+      "last": 7.855,
+      "vol24M": 70.61,
+      "spread": 0.013,
+      "atr": 1.62
+    },
+    {
+      "symbol": "SKHYSTOCK_USDT",
+      "last": 132.96,
+      "vol24M": 67.83,
+      "spread": 0.008,
+      "atr": 0.75
+    },
+    {
+      "symbol": "HYPE_USDT",
+      "last": 67.065,
+      "vol24M": 59.85,
+      "spread": 0.001,
+      "atr": 0.53
+    }
+  ]
+}
