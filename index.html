@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
@@ -79,6 +80,7 @@
 'use strict';
 const WORKER_URL='https://shakil.m1358613m.workers.dev/';
 const API='https://contract.mexc.com/api/v1';
+const SCAN_DATA_URL='https://raw.githubusercontent.com/m1358613m-lgtm/index.html/main/data.json';
 const $=id=>document.getElementById(id);
 const state={contracts:[],tickers:[],tickerMap:new Map(),signals:[],chart:null,candleSeries:null,emaSeries:null,scanBusy:false,autoTimer:null};
 const num=v=>{const n=Number(v);return Number.isFinite(n)?n:NaN};
@@ -112,6 +114,27 @@ function parseTickers(j){
  }
  return a.map(x=>({symbol:normSymbol(x.symbol||x.contractCode||x.symbolName),last:num(x.lastPrice??x.last??x.close),vol:num(x.amount24??x.turnover24??x.volume24??x.volume),raw:x})).filter(x=>x.symbol&&Number.isFinite(x.last)&&x.last>0);
 }
+
+async function loadScannerUniverse(){
+ const res=await fetch(SCAN_DATA_URL+'?t='+Date.now(),{cache:'no-store'});
+ if(!res.ok)throw new Error('خطای دریافت data.json: HTTP '+res.status);
+ const payload=await res.json();
+ const stamp=Date.parse(payload.updated||'');
+ if(!Number.isFinite(stamp))throw new Error('زمان به‌روزرسانی data.json معتبر نیست');
+ const ageMin=(Date.now()-stamp)/60000;
+ if(ageMin < -5 || ageMin > 120)throw new Error('فهرست اسکن قدیمی است؛ منتظر اجرای بعدی GitHub Actions بمانید');
+ if(!Array.isArray(payload.rows)||!payload.rows.length)throw new Error('در data.json نمادی وجود ندارد');
+ const validContracts=new Set(state.contracts.map(contractSymbol));
+ const selected=payload.rows.map(x=>{
+  if(!x||!x.symbol||!(num(x.last)>0))return null;
+  const symbol=normSymbol(x.symbol),live=state.tickerMap.get(symbol);
+  if(!live||!validContracts.has(symbol))return null;
+  return {...live,scanVol:num(x.vol24M),scanAtr:num(x.atr),scanSpread:num(x.spread)};
+ }).filter(x=>x&&x.last>0);
+ if(!selected.length)throw new Error('هیچ نماد مشترکی بین data.json و قراردادهای زنده MEXC پیدا نشد');
+ return {selected,updated:payload.updated,ageMin,total:payload.rows.length};
+}
+
 async function loadContractsAndTickers(){
  const [cj,tj]=await Promise.all([api('/contract/detail'),api('/contract/ticker')]);
  const cs=arrOf(cj).filter(isUsdtContract);
@@ -151,7 +174,6 @@ async function fetchKlines(symbol,interval,count=220){
  const intervalSec=mins*60,start=now-intervalSec*count;
  const j=await api('/contract/kline/'+encodeURIComponent(symbol),{interval,start,end:now});
  const raw=normalizeKlines(j);
- // MEXC timestamps are Unix seconds; tolerate milliseconds from alternate payloads.
  const k=raw.map(x=>({...x,time:x.time>1e12?Math.floor(x.time/1000):Math.floor(x.time)}))
   .filter(x=>x.time>0&&x.time+intervalSec<=now-2);
  if(k.length<Math.min(55,count/2))throw new Error(symbol+' '+interval+': کندل بسته و کافی نیست ('+k.length+')');
@@ -212,24 +234,28 @@ function rowSignal(s){
  const cls=s.side==='LONG'?'long':s.side==='SHORT'?'short':'wait';
  return '<tr><td>'+esc(s.symbol)+'</td><td class="'+cls+'">'+s.side+'</td><td>'+s.score+'</td><td>'+fmt(s.price)+'</td><td>'+fmt(s.entry)+'</td><td>'+fmt(s.stop)+'</td><td>'+fmt(s.tp1)+'</td><td>'+fmt(s.tp2)+'</td><td>'+fmt(s.tp3)+'</td><td>'+esc(s.pattern)+'</td></tr>';
 }
+
 async function scanMarket(){
- if(state.scanBusy)return;state.scanBusy=true;$('scanStatus').textContent='در حال اسکن';$('scanProgress').textContent='در حال آماده‌سازی…';
+ if(state.scanBusy)return;
+ state.scanBusy=true;$('scanStatus').textContent='در حال اسکن';$('scanProgress').textContent='در حال آماده‌سازی فهرست نمادها…';
  $('scanBtn').disabled=$('scanBtn2').disabled=true;
  try{
-  if(!state.tickers.length)await loadContractsAndTickers();
+  await loadContractsAndTickers();
+  const universe=await loadScannerUniverse();
   const limit=Math.max(3,Math.min(30,parseInt($('scanLimit').value)||15));
-  const picks=[...state.tickers].sort((a,b)=>(b.vol||0)-(a.vol||0)).slice(0,limit);
-  const out=[];
+  const picks=[...universe.selected].sort((a,b)=>(b.scanVol||0)-(a.scanVol||0)).slice(0,limit);
+  const out=[];let failed=0;
   for(let i=0;i<picks.length;i++){
-   const t=picks[i];$('scanProgress').textContent=`بررسی ${i+1} از ${picks.length}: ${t.symbol}`;
+   const t=picks[i];
+   $('scanProgress').textContent=`بررسی ${i+1} از ${picks.length}: ${t.symbol} | فهرست ${new Date(universe.updated).toLocaleString('fa-IR')}`;
    try{
     const [k4,k1,k15,k5]=await Promise.all([fetchKlines(t.symbol,'Hour4',240),fetchKlines(t.symbol,'Min60',220),fetchKlines(t.symbol,'Min15',220),fetchKlines(t.symbol,'Min5',220)]);
     const len=Math.max(9,Math.min(200,parseInt($('emaLength').value)||20));
-    if([k4,k1,k15,k5].some(k=>k.length<len+2))continue;
+    if([k4,k1,k15,k5].some(k=>k.length<len+2)){failed++;continue;}
     const a4=analyzeTf(k4,len),a1=analyzeTf(k1,len),a15=analyzeTf(k15,len),a5=analyzeTf(k5,len);
     const sig=makeSignal(a4,a1,a15,a5,t.last);
-    out.push({...sig,symbol:t.symbol,price:t.last});
-   }catch(e){console.warn(t.symbol,e.message);}
+    out.push({...sig,symbol:t.symbol,price:t.last,scanVol:t.scanVol,scanAtr:t.scanAtr,scanSpread:t.scanSpread});
+   }catch(e){failed++;console.warn(t.symbol,e.message);}
    await new Promise(r=>setTimeout(r,140));
   }
   state.signals=out.sort((a,b)=>b.score-a.score);
@@ -237,10 +263,12 @@ async function scanMarket(){
   $('scanResults').innerHTML=state.signals.length?state.signals.map(rowSignal).join(''):'<tr><td colspan="10">داده تحلیلی دریافت نشد؛ اتصال یا محدودیت API را بررسی کنید.</td></tr>';
   $('dashSignals').innerHTML=confirmed.length?confirmed.slice(0,8).map(s=>`<tr><td>${esc(s.symbol)}</td><td class="${s.side==='LONG'?'long':'short'}">${s.side}</td><td>${s.score}</td><td>${fmt(s.price)}</td><td>${fmt(s.entry)}</td><td>${fmt(s.stop)}</td><td>${fmt(s.tp1)}</td><td>${new Date().toLocaleTimeString('fa-IR')}</td></tr>`).join(''):'<tr><td colspan="7">در این اسکن سیگنال تأییدشده‌ای پیدا نشد.</td></tr>';
   $('scanStatus').textContent=`پایان: ${confirmed.length} سیگنال`;
-  $('scanProgress').textContent=`اسکن تمام شد. ${out.length} نماد بررسی شد؛ ${confirmed.length} سیگنال تأییدشده.`;
+  $('scanProgress').textContent=`فهرست data.json: ${universe.total} نماد | نماد معتبر مشترک: ${universe.selected.length} | بررسی‌شده: ${out.length} | خطای کندل: ${failed} | سیگنال تأییدشده: ${confirmed.length} | زمان فهرست: ${new Date(universe.updated).toLocaleString('fa-IR')}`;
   $('lastCheck').textContent=new Date().toLocaleTimeString('fa-IR');
- }catch(e){$('scanStatus').textContent='خطا';$('scanProgress').textContent='خطا: '+e.message;setConn(false,e.message);}
- finally{state.scanBusy=false;$('scanBtn').disabled=$('scanBtn2').disabled=false;}
+ }catch(e){
+  $('scanStatus').textContent='خطا';$('scanProgress').textContent='خطا: '+e.message;
+  if(String(e.message).includes('data.json')||String(e.message).includes('فهرست'))setConn(false,e.message);
+ }finally{state.scanBusy=false;$('scanBtn').disabled=$('scanBtn2').disabled=false;}
 }
 function initChart(){
  if(!window.LightweightCharts){$('priceChart').textContent='کتابخانه نمودار بارگذاری نشد؛ اتصال اینترنت را بررسی کنید.';return;}
