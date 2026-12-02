@@ -1,54 +1,161 @@
-import requests, json, sys
-from datetime import datetime
+
+import requests
+import json
+import sys
+import time
+from datetime import datetime, timezone
 
 BASE = "https://contract.mexc.com/api/v1"
 S = requests.Session()
 S.headers.update({"User-Agent": "Mozilla/5.0"})
 
-def get(path, params=None):
-    r = S.get(BASE + path, params=params, timeout=15)
-    r.raise_for_status()
-    j = r.json()
-    if not j.get("success", True):
-        raise RuntimeError(j)
-    return j["data"]
+RETRY_DELAYS = [60, 120, 180]
 
-tickers = get("/contract/ticker")
-step2 = [t for t in tickers if t.get("symbol","").endswith("_USDT") and float(t.get("volume24") or 0) > 0]
-step3 = [t for t in step2 if float(t.get("amount24") or 0) >= 1_000_000]
+
+def get(path, params=None):
+    url = BASE + path
+
+    for attempt in range(4):
+        try:
+            r = S.get(url, params=params, timeout=25)
+
+            if r.status_code == 429:
+                if attempt < 3:
+                    wait = RETRY_DELAYS[attempt]
+                    print(f"HTTP 429. Retry in {wait}s")
+                    time.sleep(wait)
+                    continue
+                r.raise_for_status()
+
+            r.raise_for_status()
+            j = r.json()
+
+            if not j.get("success", True):
+                if j.get("code") in (510, 429) and attempt < 3:
+                    wait = RETRY_DELAYS[attempt]
+                    print(f"Rate limit. Retry in {wait}s")
+                    time.sleep(wait)
+                    continue
+                raise RuntimeError(j)
+
+            return j["data"]
+
+        except (requests.Timeout, requests.ConnectionError) as e:
+            if attempt >= 3:
+                raise
+            wait = RETRY_DELAYS[attempt]
+            print(f"Network error: {e}. Retry in {wait}s")
+            time.sleep(wait)
+
+    raise RuntimeError(f"Request failed: {path}")
+
 
 def spread_pct(t):
-    bid, ask, last = float(t.get("bid1") or 0), float(t.get("ask1") or 0), float(t.get("lastPrice") or 0)
-    if bid <= 0 or ask <= 0 or last <= 0: return 999
+    bid = float(t.get("bid1") or 0)
+    ask = float(t.get("ask1") or 0)
+    last = float(t.get("lastPrice") or 0)
+
+    if bid <= 0 or ask <= 0 or last <= 0:
+        return 999
+
     return (ask - bid) / last * 100
 
-step4 = [t for t in step3 if spread_pct(t) <= 0.15]
-step4.sort(key=lambda t: float(t.get("amount24") or 0), reverse=True)
 
 def atr_pct(symbol):
-    d = get(f"/contract/kline/{symbol}", {"interval": "Min15"})
-    highs, lows, closes = d["high"][-100:], d["low"][-100:], d["close"][-100:]
-    if len(closes) < 15: return None
-    trs = [max(highs[i]-lows[i], abs(highs[i]-closes[i-1]), abs(lows[i]-closes[i-1])) for i in range(1, len(closes))]
+    d = get(
+        f"/contract/kline/{symbol}",
+        {"interval": "Min15"}
+    )
+
+    highs = [float(x) for x in d.get("high", [])][-100:]
+    lows = [float(x) for x in d.get("low", [])][-100:]
+    closes = [float(x) for x in d.get("close", [])][-100:]
+
+    n = min(len(highs), len(lows), len(closes))
+
+    if n < 15:
+        return None
+
+    highs = highs[-n:]
+    lows = lows[-n:]
+    closes = closes[-n:]
+
+    trs = []
+
+    for i in range(1, n):
+        trs.append(max(
+            highs[i] - lows[i],
+            abs(highs[i] - closes[i-1]),
+            abs(lows[i] - closes[i-1])
+        ))
+
+    if len(trs) < 14 or closes[-1] <= 0:
+        return None
+
     atr = sum(trs[-14:]) / 14
-    return atr / closes[-1] * 100 if closes[-1] else None
+    return atr / closes[-1] * 100
 
-results = []
-for t in step4[:20]:
-    try:
-        a = atr_pct(t["symbol"])
-        if a is not None and 0.2 <= a <= 15:
-            results.append({
-                "symbol": t["symbol"],
-                "last": float(t.get("lastPrice") or 0),
-                "vol24M": round(float(t.get("amount24") or 0) / 1e6, 2),
-                "spread": round(spread_pct(t), 3),
-                "atr": round(a, 2),
-            })
-    except Exception as e:
-        print("skip", t["symbol"], e, file=sys.stderr)
 
-with open("data.json", "w", encoding="utf-8") as f:
-    json.dump({"updated": datetime.utcnow().isoformat()+"Z", "rows": results}, f, ensure_ascii=False, indent=2)
+def main():
+    print("Getting MEXC tickers...")
 
-print("OK", len(results), "rows")
+    tickers = get("/contract/ticker")
+
+    step2 = [
+        t for t in tickers
+        if t.get("symbol", "").endswith("_USDT")
+        and float(t.get("volume24") or 0) > 0
+    ]
+
+    step3 = [
+        t for t in step2
+        if float(t.get("amount24") or 0) >= 1_000_000
+    ]
+
+    step4 = [
+        t for t in step3
+        if spread_pct(t) <= 0.15
+    ]
+
+    step4.sort(
+        key=lambda t: float(t.get("amount24") or 0),
+        reverse=True
+    )
+
+    results = []
+
+    for t in step4[:20]:
+        try:
+            a = atr_pct(t["symbol"])
+
+            if a is not None and 0.2 <= a <= 15:
+                results.append({
+                    "symbol": t["symbol"],
+                    "last": float(t.get("lastPrice") or 0),
+                    "vol24M": round(
+                        float(t.get("amount24") or 0) / 1e6, 2
+                    ),
+                    "spread": round(spread_pct(t), 3),
+                    "atr": round(a, 2)
+                })
+
+                print("Added", t["symbol"])
+
+        except Exception as e:
+            print("skip", t["symbol"], e, file=sys.stderr)
+
+        time.sleep(1)
+
+    output = {
+        "updated": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+        "rows": results
+    }
+
+    with open("data.json", "w", encoding="utf-8") as f:
+        json.dump(output, f, ensure_ascii=False, indent=2)
+
+    print("OK", len(results), "rows")
+
+
+if __name__ == "__main__":
+    main()
