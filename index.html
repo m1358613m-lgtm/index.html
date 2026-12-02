@@ -1,3 +1,4 @@
+
 async function api(path,params={},timeout=15000){
  const u=new URL(API+path);
  Object.entries(params).forEach(([k,v])=>{
@@ -21,7 +22,9 @@ async function api(path,params={},timeout=15000){
   }
   let j;
   try{j=JSON.parse(body);}
-  catch(e){throw new Error('پاسخ JSON نامعتبر از '+path+': '+body.slice(0,300));}
+  catch(e){
+   throw new Error('پاسخ JSON نامعتبر از '+path+': '+body.slice(0,300));
+  }
   if(j.success===false||j.result===false||
     (j.code!==undefined&&Number(j.code)!==0)){
    throw new Error('خطای API در '+path+': '+(j.message||j.error||j.code));
