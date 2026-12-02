@@ -25,7 +25,7 @@ jobs:
         run: pip install requests
 
       - name: Run MEXC scanner
-        run: python ./scan.py
+      - run: python "scan. py"
 
       - name: Save scan results
         run: |
