@@ -1,35 +1,337 @@
+
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#090b10">
+<title>Shakil Trade Analyzer</title>
+<script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
+<style>
+:root{--bg:#090b10;--panel:#11151e;--panel2:#171d29;--line:#283142;--gold:#e5b84b;--txt:#e8edf5;--muted:#91a0b5;--green:#20c997;--red:#ff5964;--cyan:#49c6e5;--yellow:#f2c14e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:Tahoma,Arial,sans-serif;font-size:13px}header{padding:14px 16px;background:#0d1119;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font-size:18px;color:var(--gold);margin:0}.sub{font-size:11px;color:var(--muted);margin-top:5px}.status{display:flex;align-items:center;gap:7px;color:var(--muted)}.dot{width:9px;height:9px;border-radius:50%;background:var(--red);display:inline-block}.dot.ok{background:var(--green);box-shadow:0 0 8px #20c99788}.tabs{display:flex;gap:6px;overflow:auto;padding:10px;background:#0d1119;border-bottom:1px solid var(--line)}button,input,select{font:inherit}button{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:9px 13px;cursor:pointer}button.active,button.primary{background:#5b4517;border-color:var(--gold);color:#ffe6a3}button:disabled{opacity:.5;cursor:wait}.tab{white-space:nowrap}.wrap{padding:12px;max-width:1200px;margin:auto}.page{display:none}.page.active{display:block}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px;min-width:0}.card h3{margin:0 0 10px;color:var(--gold);font-size:13px}.metric{font-size:20px;font-weight:bold;margin-top:8px;direction:ltr;text-align:right}.muted{color:var(--muted)}.green{color:var(--green)}.red{color:var(--red)}.gold{color:var(--gold)}.cyan{color:var(--cyan)}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.field{display:flex;flex-direction:column;gap:5px;min-width:110px}.field label{font-size:11px;color:var(--muted)}input,select{width:100%;background:#0b0f16;color:var(--txt);border:1px solid var(--line);border-radius:7px;padding:9px;min-width:0}table{width:100%;border-collapse:collapse;min-width:650px}th,td{padding:9px 7px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}th{color:var(--muted);font-weight:normal;background:#151b26;position:sticky;top:0}td{font-size:12px}.tablewrap{overflow:auto;max-height:65vh;border-radius:8px}.pill{padding:4px 8px;border-radius:20px;font-size:11px;background:#273142}.long{color:var(--green)}.short{color:var(--red)}.wait{color:var(--yellow)}.small{font-size:11px}.notice{padding:10px;border:1px solid #69531e;background:#2a2211;border-radius:8px;color:#f5d88d;line-height:1.8;margin-bottom:10px}.chartbox{height:360px;width:100%;direction:ltr}.section{margin-bottom:12px}.signal{font-size:18px;font-weight:bold}.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kv div{background:#0b1018;border:1px solid var(--line);border-radius:8px;padding:9px}.kv b{display:block;margin-top:5px;direction:ltr;text-align:right}.hide{display:none!important}.footer{color:var(--muted);font-size:10px;text-align:center;padding:20px}@media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{padding:8px}.chartbox{height:300px}.metric{font-size:17px}}@media(max-width:390px){.grid{grid-template-columns:1fr 1fr}.card{padding:10px}}
+</style>
+</head>
+<body>
+<header>
+ <div><h1>SHAKIL TRADE ANALYZER</h1><div class="sub">تحلیل‌گر فیوچرز MEXC | فقط تحلیل و سیگنال، بدون ثبت سفارش</div></div>
+ <div class="status"><span id="connDot" class="dot"></span><span id="connText">در انتظار اتصال</span></div>
+</header>
+<nav class="tabs">
+ <button class="tab active" data-page="dashboard">داشبورد</button>
+ <button class="tab" data-page="scanner">اسکنر</button>
+ <button class="tab" data-page="chart">نمودار</button>
+ <button class="tab" data-page="orderbook">دفتر سفارش</button>
+ <button class="tab" data-page="risk">مدیریت ریسک</button>
+ <button class="tab" data-page="settings">تنظیمات</button>
+</nav>
+<main class="wrap">
+<section id="dashboard" class="page active">
+ <div class="notice">چراغ سبز فقط زمانی روشن می‌شود که دریافت قراردادها و قیمت‌های بازار با موفقیت انجام شده باشد. سیگنال‌ها قطعی نیستند؛ قبل از هر تصمیم، قیمت و شرایط بازار را دوباره بررسی کنید.</div>
+ <div class="grid section">
+  <div class="card"><div class="muted">تعداد قراردادهای USDT</div><div class="metric" id="contractCount">—</div></div>
+  <div class="card"><div class="muted">نمادهای دارای قیمت معتبر</div><div class="metric" id="tickerCount">—</div></div>
+  <div class="card"><div class="muted">آخرین بررسی</div><div class="metric" id="lastCheck" style="font-size:14px">—</div></div>
+  <div class="card"><div class="muted">وضعیت اسکن</div><div class="metric" id="scanStatus" style="font-size:15px">آماده</div></div>
+ </div>
+ <div class="row section"><button class="primary" id="testBtn">آزمایش اتصال</button><button id="scanBtn">اسکن بازار</button><button id="refreshBtn">به‌روزرسانی قیمت‌ها</button></div>
+ <div class="card section"><h3>آخرین سیگنال‌های تأییدشده</h3><div class="tablewrap"><table><thead><tr><th>نماد</th><th>جهت</th><th>امتیاز</th><th>قیمت ورود</th><th>حدضرر</th><th>هدف ۱</th><th>زمان</th></tr></thead><tbody id="dashSignals"><tr><td colspan="7" class="muted">هنوز اسکن انجام نشده است.</td></tr></tbody></table></div></div>
+</section>
+<section id="scanner" class="page">
+ <div class="row section"><div class="field"><label>تعداد نماد برای اسکن</label><input id="scanLimit" type="number" min="3" max="30" value="15"></div><div class="field"><label>حداقل امتیاز سیگنال</label><input id="minScore" type="number" min="50" max="95" value="70"></div><div class="field"><label>فاصله اسکن (ثانیه)</label><input id="scanInterval" type="number" min="30" max="900" value="180"></div><button class="primary" id="scanBtn2">شروع اسکن</button></div>
+ <div class="card"><h3>نتیجه اسکن چندتایم‌فریمی (4H / 1H / 15M / 5M)</h3><div class="tablewrap"><table><thead><tr><th>نماد</th><th>سیگنال</th><th>امتیاز</th><th>قیمت</th><th>Entry</th><th>SL</th><th>TP1</th><th>TP2</th><th>TP3</th><th>الگو</th></tr></thead><tbody id="scanResults"><tr><td colspan="10" class="muted">برای شروع، اسکن بازار را بزنید.</td></tr></tbody></table></div><p class="muted small" id="scanProgress"></p></div>
+</section>
+<section id="chart" class="page">
+ <div class="row section"><div class="field"><label>نماد</label><select id="chartSymbol"></select></div><div class="field"><label>تایم‌فریم</label><select id="chartTf"><option value="Min5">5 دقیقه</option><option value="Min15">15 دقیقه</option><option value="Min60">1 ساعت</option><option value="Hour4">4 ساعت</option><option value="Day1">روزانه</option></select></div><button class="primary" id="loadChart">بارگذاری نمودار</button></div>
+ <div class="card section"><div id="priceChart" class="chartbox"></div></div>
+ <div class="grid"><div class="card"><h3>تحلیل تکنیکال</h3><div id="chartAnalysis" class="muted">نماد و تایم‌فریم را انتخاب کنید.</div></div><div class="card"><h3>سطوح فیبوناچی</h3><div id="fibLevels" class="muted">پس از تشکیل الگوی معتبر نمایش داده می‌شود.</div></div></div>
+</section>
+<section id="orderbook" class="page">
+ <div class="row section"><div class="field"><label>نماد</label><select id="depthSymbol"></select></div><button class="primary" id="loadDepth">دریافت دفتر سفارش</button></div>
+ <div class="notice">دفتر سفارش، سفارش‌های باز خرید و فروش را نشان می‌دهد؛ این داده به‌تنهایی اثبات‌کننده معاملات انجام‌شده یا فعالیت قطعی نهنگ‌ها نیست. در این نسخه، دریافت عمق بازار از REST انجام می‌شود تا به اتصال WebSocket وابسته نباشد.</div>
+ <div class="grid"><div class="card"><h3 class="green">خرید (Bids)</h3><div class="tablewrap"><table><thead><tr><th>قیمت</th><th>حجم</th></tr></thead><tbody id="bids"><tr><td colspan="2">—</td></tr></tbody></table></div></div><div class="card"><h3 class="red">فروش (Asks)</h3><div class="tablewrap"><table><thead><tr><th>قیمت</th><th>حجم</th></tr></thead><tbody id="asks"><tr><td colspan="2">—</td></tr></tbody></table></div></div></div>
+ <p class="muted small" id="depthInfo"></p>
+</section>
+<section id="risk" class="page">
+ <div class="card section"><h3>ماشین‌حساب حجم و ریسک</h3><div class="grid">
+  <div class="field"><label>سرمایه (USDT)</label><input id="capital" type="number" value="50" min="1" step="1"></div>
+  <div class="field"><label>ریسک دلاری هر معامله</label><input id="riskUsd" type="number" value="1" min="0.1" step="0.1"></div>
+  <div class="field"><label>حداکثر ریسک سرمایه (%)</label><input id="maxRisk" type="number" value="30" min="1" max="30"></div>
+  <div class="field"><label>اهرم</label><input id="leverage" type="number" value="20" min="1" max="125"></div>
+  <div class="field"><label>قیمت ورود</label><input id="entryPrice" type="number" placeholder="مثلاً 1.25" step="any"></div>
+  <div class="field"><label>قیمت حدضرر</label><input id="stopPrice" type="number" placeholder="مثلاً 1.22" step="any"></div>
+  <div class="field"><label>کارمزد هر سمت (%)</label><input id="feePct" type="number" value="0.06" min="0" step="0.01"></div>
+  <div class="field"><label>سقف مارجین سرمایه (%)</label><input id="marginPct" type="number" value="80" min="1" max="100"></div>
+ </div><div class="row" style="margin-top:12px"><button class="primary" id="calcRisk">محاسبه حجم</button><span class="muted small">حجم نهایی بر اساس فاصله ورود تا حدضرر، کارمزد و سقف مارجین برآورد می‌شود.</span></div></div>
+ <div class="card"><h3>نتیجه محاسبه</h3><div class="kv"><div>ریسک مجاز<b id="outRisk">—</b></div><div>حجم تخمینی<b id="outQty">—</b></div><div>ارزش پوزیشن<b id="outNotional">—</b></div><div>مارجین موردنیاز<b id="outMargin">—</b></div><div>زیان تا حدضرر با کارمزد<b id="outLoss">—</b></div><div>درصد ریسک سرمایه<b id="outPct">—</b></div></div><p class="muted small">این ماشین‌حساب تخمینی است. مقدار قرارداد، حداقل حجم و گام حجم هر نماد می‌تواند نتیجه واقعی صرافی را تغییر دهد.</p></div>
+</section>
+<section id="settings" class="page">
+ <div class="card section"><h3>تنظیمات تحلیل</h3><div class="grid">
+  <div class="field"><label>طول EMA (9 تا 200)</label><input id="emaLength" type="number" min="9" max="200" value="20"></div>
+  <div class="field"><label>فیلتر حجم انگلفینگ (برابر میانگین)</label><input id="engulfVol" type="number" min="1" max="3" step=".05" value="1.10"></div>
+  <div class="field"><label>حداقل اختلاف امتیاز LONG/SHORT</label><input id="scoreGap" type="number" min="3" max="30" value="8"></div>
+  <div class="field"><label>درصد فاصله حدضرر (ATR multiplier)</label><input id="atrMult" type="number" min=".5" max="4" step=".1" value="1.5"></div>
+ </div><div class="row" style="margin-top:12px"><button class="primary" id="saveSettings">ذخیره تنظیمات</button><button id="clearCache">پاک‌کردن تنظیمات محلی</button></div><p class="muted small">تنظیمات فقط در حافظه همین مرورگر ذخیره می‌شود؛ هیچ کلید API یا اطلاعات ورود لازم نیست.</p></div>
+ <div class="card"><h3>وضعیت سرویس</h3><p id="serviceInfo" class="muted">آزمایش اتصال را اجرا کنید.</p><p class="muted small">Worker: shakil.m1358613m.workers.dev — مسیر پروکسی با پارامتر url</p></div>
+</section>
+<div class="footer">Shakil Trade Analyzer • داده عمومی بازار MEXC • بدون اتصال حساب و بدون ارسال سفارش</div>
+</main>
+<script>
+'use strict';
+const WORKER_URL='https://shakil.m1358613m.workers.dev/';
+const API='https://contract.mexc.com/api/v1';
+const SCAN_DATA_URL='https://raw.githubusercontent.com/m1358613m-lgtm/index.html/main/data.json';
+const $=id=>document.getElementById(id);
+const state={contracts:[],tickers:[],tickerMap:new Map(),signals:[],chart:null,candleSeries:null,emaSeries:null,scanBusy:false,autoTimer:null};
+const num=v=>{const n=Number(v);return Number.isFinite(n)?n:NaN};
+const fmt=(v,d=6)=>Number.isFinite(Number(v))?Number(v).toLocaleString('en-US',{maximumFractionDigits:d}):'—';
+function setConn(ok,msg){$('connDot').classList.toggle('ok',!!ok);$('connText').textContent=msg|| (ok?'اتصال برقرار':'اتصال ناموفق');$('serviceInfo').textContent=msg||'';}
+function proxyUrl(target){return WORKER_URL+'?url='+encodeURIComponent(target);}
 async function api(path,params={},timeout=15000){
- const u=new URL(API+path);
- Object.entries(params).forEach(([k,v])=>{
-  if(v!==undefined&&v!==null&&v!=='')
-   u.searchParams.set(k,v);
- });
- const ctrl=new AbortController();
- const timer=setTimeout(()=>ctrl.abort(),timeout);
+ const u=new URL(API+path);Object.entries(params).forEach(([k,v])=>{if(v!==undefined&&v!==null&&v!=='')u.searchParams.set(k,v)});
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),timeout);
  try{
-  const res=await fetch(proxyUrl(u.toString()),{
-   signal:ctrl.signal,
-   cache:'no-store'
-  });
-  const body=await res.text();
-  if(!res.ok){
-   throw new Error(
-    'مسیر: '+path+
-    ' | HTTP '+res.status+
-    ' | پاسخ سرور: '+body.slice(0,500)
-   );
-  }
-  let j;
-  try{j=JSON.parse(body);}
-  catch(e){
-   throw new Error('پاسخ JSON نامعتبر از '+path+': '+body.slice(0,300));
-  }
-  if(j.success===false||j.result===false||
-    (j.code!==undefined&&Number(j.code)!==0)){
-   throw new Error('خطای API در '+path+': '+(j.message||j.error||j.code));
-  }
+  const res=await fetch(proxyUrl(u.toString()),{signal:ctrl.signal,cache:'no-store'});
+  if(!res.ok)throw new Error('HTTP '+res.status);
+  const j=await res.json();
+  if(j.success===false||j.result===false|| (j.code!==undefined&&Number(j.code)!==0))throw new Error(j.message||j.error||('API code '+j.code));
   return j;
- }finally{
-  clearTimeout(timer);
- }
+ }finally{clearTimeout(timer);}
 }
+function dataOf(j){return j?.data??j?.result?.data??j?.result??j;}
+function arrOf(j){const d=dataOf(j);return Array.isArray(d)?d:(Array.isArray(d?.data)?d.data:[]);}
+function normSymbol(s){return String(s||'').replace(/[-/]/g,'_').toUpperCase();}
+function contractSymbol(c){return normSymbol(c.symbol||c.symbolName||c.contractName);}
+function isUsdtContract(c){const s=contractSymbol(c);return s.endsWith('_USDT')||String(c.quoteCoin||c.quoteCurrency||'').toUpperCase()==='USDT';}
+function parseTickers(j){
+ const d=dataOf(j);
+ const payload=d&&typeof d==='object'&&!Array.isArray(d)&&d.data!=null?d.data:d;
+ let a=[];
+ if(Array.isArray(payload)) a=payload;
+ else if(payload&&typeof payload==='object'){
+  if(payload.symbol||payload.contractCode||payload.symbolName) a=[payload];
+  else a=Object.values(payload).filter(x=>x&&typeof x==='object'&&!Array.isArray(x));
+ }
+ return a.map(x=>({symbol:normSymbol(x.symbol||x.contractCode||x.symbolName),last:num(x.lastPrice??x.last??x.close),vol:num(x.amount24??x.turnover24??x.volume24??x.volume),raw:x})).filter(x=>x.symbol&&Number.isFinite(x.last)&&x.last>0);
+}
+
+async function loadScannerUniverse(){
+ const res=await fetch(SCAN_DATA_URL+'?t='+Date.now(),{cache:'no-store'});
+ if(!res.ok)throw new Error('خطای دریافت data.json: HTTP '+res.status);
+ const payload=await res.json();
+ const stamp=Date.parse(payload.updated||'');
+ if(!Number.isFinite(stamp))throw new Error('زمان به‌روزرسانی data.json معتبر نیست');
+ const ageMin=(Date.now()-stamp)/60000;
+ if(ageMin < -5 || ageMin > 120)throw new Error('فهرست اسکن قدیمی است؛ منتظر اجرای بعدی GitHub Actions بمانید');
+ if(!Array.isArray(payload.rows)||!payload.rows.length)throw new Error('در data.json نمادی وجود ندارد');
+ const validContracts=new Set(state.contracts.map(contractSymbol));
+ const selected=payload.rows.map(x=>{
+  if(!x||!x.symbol||!(num(x.last)>0))return null;
+  const symbol=normSymbol(x.symbol),live=state.tickerMap.get(symbol);
+  if(!live||!validContracts.has(symbol))return null;
+  return {...live,scanVol:num(x.vol24M),scanAtr:num(x.atr),scanSpread:num(x.spread)};
+ }).filter(x=>x&&x.last>0);
+ if(!selected.length)throw new Error('هیچ نماد مشترکی بین data.json و قراردادهای زنده MEXC پیدا نشد');
+ return {selected,updated:payload.updated,ageMin,total:payload.rows.length};
+}
+
+async function loadContractsAndTickers(){
+ const [cj,tj]=await Promise.all([api('/contract/detail'),api('/contract/ticker')]);
+ const cs=arrOf(cj).filter(isUsdtContract);
+ const ts=parseTickers(tj);
+ if(!cs.length)throw new Error('قراردادهای USDT دریافت نشدند');
+ if(!ts.length)throw new Error('قیمت‌های بازار دریافت نشدند');
+ state.contracts=cs;state.tickers=ts;state.tickerMap=new Map(ts.map(t=>[t.symbol,t]));
+ $('contractCount').textContent=cs.length;$('tickerCount').textContent=ts.length;
+ populateSymbols();setConn(true,'اتصال برقرار • قرارداد و قیمت دریافت شد');
+ $('lastCheck').textContent=new Date().toLocaleTimeString('fa-IR');
+ return true;
+}
+async function testConnection(){
+ setConn(false,'در حال آزمایش اتصال…');
+ try{await loadContractsAndTickers();$('serviceInfo').textContent='اتصال Worker و API قرارداد MEXC موفق است. تعداد قرارداد: '+state.contracts.length+' | قیمت معتبر: '+state.tickers.length;return true;}
+ catch(e){setConn(false,'خطا: '+e.message);$('serviceInfo').textContent='خطای اتصال: '+e.message;return false;}
+}
+function populateSymbols(){
+ const syms=[...new Set(state.tickers.map(t=>t.symbol))].sort();
+ ['chartSymbol','depthSymbol'].forEach(id=>{const el=$(id),old=el.value;el.innerHTML=syms.map(s=>'<option value="'+s.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">'+s+'</option>').join('');if(syms.includes(old))el.value=old;});
+}
+function intervalCount(tf){return tf==='Hour4'?240:tf==='Min60'?230:tf==='Min15'?220:tf==='Min5'?220:220;}
+function normalizeKlines(j){
+ const d=dataOf(j);
+ if(Array.isArray(d)){
+  return d.map(x=>({time:num(x.time??x.t??x[0]),open:num(x.open??x.o??x[1]),high:num(x.high??x.h??x[2]),low:num(x.low??x.l??x[3]),close:num(x.close??x.c??x[4]),volume:num(x.vol??x.volume??x.v??x[5])})).filter(k=>k.time&&k.open>0&&k.high>0&&k.low>0&&k.close>0).sort((a,b)=>a.time-b.time);
+ }
+ if(d&&Array.isArray(d.time)){
+  const keys=['open','high','low','close'],n=d.time.length,out=[];
+  for(let i=0;i<n;i++){const k={time:num(d.time[i]),volume:num(d.vol?.[i]??d.volume?.[i]??d.amount?.[i])};keys.forEach(z=>k[z]=num(d[z]?.[i]));if(k.time&&k.open>0&&k.high>0&&k.low>0&&k.close>0)out.push(k);}
+  return out.sort((a,b)=>a.time-b.time);
+ }
+ return [];
+}
+async function fetchKlines(symbol,interval,count=220){
+ const now=Math.floor(Date.now()/1000),mins={Min5:5,Min15:15,Min60:60,Hour4:240,Day1:1440}[interval]||5;
+ const intervalSec=mins*60,start=now-intervalSec*count;
+ const j=await api('/contract/kline/'+encodeURIComponent(symbol),{interval,start,end:now});
+ const raw=normalizeKlines(j);
+ const k=raw.map(x=>({...x,time:x.time>1e12?Math.floor(x.time/1000):Math.floor(x.time)}))
+  .filter(x=>x.time>0&&x.time+intervalSec<=now-2);
+ if(k.length<Math.min(55,count/2))throw new Error(symbol+' '+interval+': کندل بسته و کافی نیست ('+k.length+')');
+ return k;
+}
+function ema(values,len){
+ if(values.length<len)return [];
+ let sum=0;for(let i=0;i<len;i++)sum+=values[i];let prev=sum/len,out=Array(len-1).fill(null);out.push(prev);
+ const m=2/(len+1);for(let i=len;i<values.length;i++){prev=values[i]*m+prev*(1-m);out.push(prev);}return out;
+}
+function rsi(values,len=14){
+ const out=Array(values.length).fill(null);if(values.length<=len)return out;
+ let gain=0,loss=0;for(let i=1;i<=len;i++){const d=values[i]-values[i-1];gain+=Math.max(d,0);loss+=Math.max(-d,0);}
+ let ag=gain/len,al=loss/len;out[len]=al===0?100:100-100/(1+ag/al);
+ for(let i=len+1;i<values.length;i++){const d=values[i]-values[i-1];ag=(ag*(len-1)+Math.max(d,0))/len;al=(al*(len-1)+Math.max(-d,0))/len;out[i]=al===0?100:100-100/(1+ag/al);}return out;
+}
+function macd(values){
+ const a=ema(values,12),b=ema(values,26),line=values.map((_,i)=>a[i]!=null&&b[i]!=null?a[i]-b[i]:null);
+ const compact=line.filter(v=>v!=null),sigCompact=ema(compact,9),signal=Array(line.length).fill(null);let j=0;
+ for(let i=0;i<line.length;i++)if(line[i]!=null){if(sigCompact[j]!=null)signal[i]=sigCompact[j];j++;}
+ return {line,signal};
+}
+function atr(k,len=14){
+ const tr=k.map((x,i)=>i===0?x.high-x.low:Math.max(x.high-x.low,Math.abs(x.high-k[i-1].close),Math.abs(x.low-k[i-1].close)));
+ if(tr.length<len)return NaN;let v=tr.slice(0,len).reduce((a,b)=>a+b,0)/len;for(let i=len;i<tr.length;i++)v=(v*(len-1)+tr[i])/len;return v;
+}
+function engulf(k){
+ if(k.length<22)return null;const a=k[k.length-2],b=k[k.length-1],prev=k.slice(-22,-2),avg=prev.reduce((s,x)=>s+(x.volume||0),0)/Math.max(1,prev.length);
+ const body=Math.abs(b.close-b.open),pbody=Math.abs(a.close-a.open),vol=b.volume||0,ratio=num($('engulfVol').value)||1.1;
+ if(b.close>b.open&&a.close<a.open&&b.open<=a.close&&b.close>=a.open&&body>=pbody*1.1&&vol>=avg*ratio)return 'BULLISH ENGULFING';
+ if(b.close<b.open&&a.close>a.open&&b.open>=a.close&&b.close<=a.open&&body>=pbody*1.1&&vol>=avg*ratio)return 'BEARISH ENGULFING';
+ return null;
+}
+function analyzeTf(k,len){
+ const closes=k.map(x=>x.close),e=ema(closes,len),rr=rsi(closes),m=macd(closes),last=k.length-1;
+ return {trend:e[last]!=null&&closes[last]>e[last]?'UP':e[last]!=null&&closes[last]<e[last]?'DOWN':'FLAT',ema:e[last],rsi:rr[last],macd:m.line[last],macdSignal:m.signal[last],price:closes[last],atr:atr(k),pattern:engulf(k),last:k[last]};
+}
+function makeSignal(a4,a1,a15,a5,price){
+ let L=0,S=0;
+ if(a4.trend==='UP')L+=25;else if(a4.trend==='DOWN')S+=25;
+ if(a1.trend==='UP')L+=20;else if(a1.trend==='DOWN')S+=20;
+ if(a15.rsi!=null){if(a15.rsi>50&&a15.rsi<72)L+=10;if(a15.rsi<50&&a15.rsi>28)S+=10;}
+ if(a15.trend==='UP')L+=8;else if(a15.trend==='DOWN')S+=8;
+ if(a5.rsi!=null){if(a5.rsi>50&&a5.rsi<75)L+=10;if(a5.rsi<50&&a5.rsi>25)S+=10;}
+ if(a5.macd!=null&&a5.macdSignal!=null){if(a5.macd>a5.macdSignal)L+=7;else S+=7;}
+ if(a4.trend===a1.trend&&a4.trend!=='FLAT')a4.trend==='UP'?L+=10:S+=10;
+ const pat=a5.pattern;if(pat==='BULLISH ENGULFING')L+=10;if(pat==='BEARISH ENGULFING')S+=10;
+ const gap=num($('scoreGap').value)||8,min=num($('minScore').value)||70;
+ let side='WAIT',score=Math.max(L,S);
+ if(L>=min&&L-S>=gap)side='LONG';else if(S>=min&&S-L>=gap)side='SHORT';
+ const atrVal=a5.atr||price*.01,mult=num($('atrMult').value)||1.5;
+ const entry=price,stop=side==='LONG'?entry-atrVal*mult:side==='SHORT'?entry+atrVal*mult:NaN;
+ const risk=Math.abs(entry-stop),tp1=side==='LONG'?entry+risk:side==='SHORT'?entry-risk:NaN,tp2=side==='LONG'?entry+2*risk:side==='SHORT'?entry-2*risk:NaN,tp3=side==='LONG'?entry+3*risk:side==='SHORT'?entry-3*risk:NaN;
+ return {side,score:Math.max(L,S),longScore:L,shortScore:S,entry,stop,tp1,tp2,tp3,pattern:pat||'—',a4,a1,a15,a5};
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function rowSignal(s){
+ const cls=s.side==='LONG'?'long':s.side==='SHORT'?'short':'wait';
+ return '<tr><td>'+esc(s.symbol)+'</td><td class="'+cls+'">'+s.side+'</td><td>'+s.score+'</td><td>'+fmt(s.price)+'</td><td>'+fmt(s.entry)+'</td><td>'+fmt(s.stop)+'</td><td>'+fmt(s.tp1)+'</td><td>'+fmt(s.tp2)+'</td><td>'+fmt(s.tp3)+'</td><td>'+esc(s.pattern)+'</td></tr>';
+}
+
+async function scanMarket(){
+ if(state.scanBusy)return;
+ state.scanBusy=true;$('scanStatus').textContent='در حال اسکن';$('scanProgress').textContent='در حال آماده‌سازی فهرست نمادها…';
+ $('scanBtn').disabled=$('scanBtn2').disabled=true;
+ try{
+  await loadContractsAndTickers();
+  const universe=await loadScannerUniverse();
+  const limit=Math.max(3,Math.min(30,parseInt($('scanLimit').value)||15));
+  const picks=[...universe.selected].sort((a,b)=>(b.scanVol||0)-(a.scanVol||0)).slice(0,limit);
+  const out=[];let failed=0;
+  for(let i=0;i<picks.length;i++){
+   const t=picks[i];
+   $('scanProgress').textContent=`بررسی ${i+1} از ${picks.length}: ${t.symbol} | فهرست ${new Date(universe.updated).toLocaleString('fa-IR')}`;
+   try{
+    const [k4,k1,k15,k5]=await Promise.all([fetchKlines(t.symbol,'Hour4',240),fetchKlines(t.symbol,'Min60',220),fetchKlines(t.symbol,'Min15',220),fetchKlines(t.symbol,'Min5',220)]);
+    const len=Math.max(9,Math.min(200,parseInt($('emaLength').value)||20));
+    if([k4,k1,k15,k5].some(k=>k.length<len+2)){failed++;continue;}
+    const a4=analyzeTf(k4,len),a1=analyzeTf(k1,len),a15=analyzeTf(k15,len),a5=analyzeTf(k5,len);
+    const sig=makeSignal(a4,a1,a15,a5,t.last);
+    out.push({...sig,symbol:t.symbol,price:t.last,scanVol:t.scanVol,scanAtr:t.scanAtr,scanSpread:t.scanSpread});
+   }catch(e){failed++;console.warn(t.symbol,e.message);}
+   await new Promise(r=>setTimeout(r,140));
+  }
+  state.signals=out.sort((a,b)=>b.score-a.score);
+  const confirmed=state.signals.filter(s=>s.side!=='WAIT');
+  $('scanResults').innerHTML=state.signals.length?state.signals.map(rowSignal).join(''):'<tr><td colspan="10">داده تحلیلی دریافت نشد؛ اتصال یا محدودیت API را بررسی کنید.</td></tr>';
+  $('dashSignals').innerHTML=confirmed.length?confirmed.slice(0,8).map(s=>`<tr><td>${esc(s.symbol)}</td><td class="${s.side==='LONG'?'long':'short'}">${s.side}</td><td>${s.score}</td><td>${fmt(s.price)}</td><td>${fmt(s.entry)}</td><td>${fmt(s.stop)}</td><td>${fmt(s.tp1)}</td><td>${new Date().toLocaleTimeString('fa-IR')}</td></tr>`).join(''):'<tr><td colspan="7">در این اسکن سیگنال تأییدشده‌ای پیدا نشد.</td></tr>';
+  $('scanStatus').textContent=`پایان: ${confirmed.length} سیگنال`;
+  $('scanProgress').textContent=`فهرست data.json: ${universe.total} نماد | نماد معتبر مشترک: ${universe.selected.length} | بررسی‌شده: ${out.length} | خطای کندل: ${failed} | سیگنال تأییدشده: ${confirmed.length} | زمان فهرست: ${new Date(universe.updated).toLocaleString('fa-IR')}`;
+  $('lastCheck').textContent=new Date().toLocaleTimeString('fa-IR');
+ }catch(e){
+  $('scanStatus').textContent='خطا';$('scanProgress').textContent='خطا: '+e.message;
+  if(String(e.message).includes('data.json')||String(e.message).includes('فهرست'))setConn(false,e.message);
+ }finally{state.scanBusy=false;$('scanBtn').disabled=$('scanBtn2').disabled=false;}
+}
+function initChart(){
+ if(!window.LightweightCharts){$('priceChart').textContent='کتابخانه نمودار بارگذاری نشد؛ اتصال اینترنت را بررسی کنید.';return;}
+ const el=$('priceChart');state.chart=LightweightCharts.createChart(el,{width:el.clientWidth,height:el.clientHeight,layout:{background:{color:'#11151e'},textColor:'#c7d0df'},grid:{vertLines:{color:'#202938'},horzLines:{color:'#202938'}},rightPriceScale:{borderColor:'#344055'},timeScale:{borderColor:'#344055',timeVisible:true},crosshair:{mode:1}});
+ state.candleSeries=state.chart.addCandlestickSeries({upColor:'#20c997',downColor:'#ff5964',borderUpColor:'#20c997',borderDownColor:'#ff5964',wickUpColor:'#20c997',wickDownColor:'#ff5964'});
+ state.emaSeries=state.chart.addLineSeries({color:'#e5b84b',lineWidth:2});
+ new ResizeObserver(()=>state.chart.applyOptions({width:el.clientWidth,height:el.clientHeight})).observe(el);
+}
+async function loadChart(){
+ try{
+  if(!state.chart)initChart();const sym=$('chartSymbol').value,tf=$('chartTf').value;if(!sym)throw new Error('نماد انتخاب نشده');
+  $('chartAnalysis').textContent='در حال دریافت کندل…';
+  const k=await fetchKlines(sym,tf,260),len=Math.max(9,Math.min(200,parseInt($('emaLength').value)||20));
+  state.candleSeries.setData(k.map(x=>({time:x.time,open:x.open,high:x.high,low:x.low,close:x.close})));
+  const e=ema(k.map(x=>x.close),len);state.emaSeries.setData(k.map((x,i)=>e[i]==null?null:{time:x.time,value:e[i]}).filter(Boolean));
+  state.chart.timeScale().fitContent();
+  const a=analyzeTf(k,len),pat=a.pattern;
+  $('chartAnalysis').innerHTML=`قیمت: <b>${fmt(a.price)}</b><br>EMA${len}: <b>${fmt(a.ema)}</b><br>RSI: <b>${fmt(a.rsi,2)}</b><br>MACD: <b>${fmt(a.macd,8)}</b><br>ATR: <b>${fmt(a.atr)}</b><br>روند: <b class="${a.trend==='UP'?'green':a.trend==='DOWN'?'red':''}">${a.trend}</b><br>الگو: <b>${esc(pat||'بدون الگوی معتبر')}</b>`;
+  if(pat){
+   const last=k[k.length-1],swing=k.slice(-40),hi=Math.max(...swing.map(x=>x.high)),lo=Math.min(...swing.map(x=>x.low)),range=hi-lo;
+   const bull=pat==='BULLISH ENGULFING',levels=bull?[0,.236,.382,.5,.618,.786,1].map(x=>hi-range*x):[0,.236,.382,.5,.618,.786,1].map(x=>lo+range*x);
+   $('fibLevels').innerHTML=levels.map((v,i)=>`${['0','23.6','38.2','50','61.8','78.6','100'][i]}% : <b>${fmt(v)}</b>`).join('<br>');
+  }else $('fibLevels').textContent='فیبوناچی نمایش داده نشد؛ ابتدا انگلفینگ معتبر با فیلتر حجم لازم است.';
+ }catch(e){$('chartAnalysis').textContent='خطا: '+e.message;}
+}
+async function loadDepth(){
+ const sym=$('depthSymbol').value;if(!sym)return;
+ try{
+  const j=await api('/contract/depth/'+encodeURIComponent(sym),{limit:20});
+  const d=dataOf(j)||{},b=d.bids||d.bid||[],a=d.asks||d.ask||[];
+  const norm=x=>Array.isArray(x)?{p:num(x[0]),q:num(x[1])}:{p:num(x.price??x.p),q:num(x.vol??x.quantity??x.q)};
+  const bids=b.map(norm).filter(x=>x.p>0).sort((x,y)=>y.p-x.p).slice(0,20),asks=a.map(norm).filter(x=>x.p>0).sort((x,y)=>x.p-y.p).slice(0,20);
+  $('bids').innerHTML=bids.map(x=>`<tr class="green"><td>${fmt(x.p)}</td><td>${fmt(x.q,4)}</td></tr>`).join('')||'<tr><td colspan="2">داده خرید موجود نیست</td></tr>';
+  $('asks').innerHTML=asks.map(x=>`<tr class="red"><td>${fmt(x.p)}</td><td>${fmt(x.q,4)}</td></tr>`).join('')||'<tr><td colspan="2">داده فروش موجود نیست</td></tr>';
+  $('depthInfo').textContent='آخرین دریافت: '+new Date().toLocaleTimeString('fa-IR');
+ }catch(e){$('depthInfo').textContent='دریافت دفتر سفارش ناموفق: '+e.message;}
+}
+function calcRisk(){
+ const capital=num($('capital').value),risk=num($('riskUsd').value),maxPct=Math.min(30,num($('maxRisk').value)||30),lev=num($('leverage').value),entry=num($('entryPrice').value),stop=num($('stopPrice').value),fee=(num($('feePct').value)||0)/100,marginPct=Math.min(100,num($('marginPct').value)||80)/100;
+ if(!(capital>0&&risk>0&&lev>0&&entry>0&&stop>0&&entry!==stop)){alert('مقادیر سرمایه، ریسک، اهرم، ورود و حدضرر را درست وارد کنید.');return;}
+ const allowed=Math.min(risk,capital*maxPct/100),distance=Math.abs(entry-stop)/entry;
+ const lossPerUnit=Math.abs(entry-stop)+(entry+stop)*fee;
+ const qtyRisk=allowed/lossPerUnit,qtyMargin=capital*marginPct*lev/entry;
+ const qty=Math.max(0,Math.min(qtyRisk,qtyMargin)),notional=qty*entry,margin=notional/lev,loss=qty*lossPerUnit;
+ $('outRisk').textContent='$'+fmt(allowed,2);$('outQty').textContent=fmt(qty,6);$('outNotional').textContent='$'+fmt(notional,2);$('outMargin').textContent='$'+fmt(margin,2);$('outLoss').textContent='$'+fmt(loss,2);$('outPct').textContent=fmt(loss/capital*100,2)+'%';
+}
+function toggleAutoScan(){
+ const btn=$('scanBtn2');
+ if(state.autoTimer){clearInterval(state.autoTimer);state.autoTimer=null;btn.textContent='شروع اسکن خودکار';$('scanProgress').textContent='اسکن خودکار متوقف شد.';return;}
+ const seconds=Math.max(30,Math.min(900,Math.floor(num($('scanInterval').value)||180)));
+ $('scanInterval').value=seconds;
+ btn.textContent='توقف اسکن خودکار';
+ $('scanProgress').textContent='اسکن خودکار فعال شد؛ تکرار هر '+seconds+' ثانیه.';
+ if(!state.scanBusy)scanMarket();
+ state.autoTimer=setInterval(()=>{if(!state.scanBusy)scanMarket();},seconds*1000);
+}
+function loadSettings(){['emaLength','engulfVol','scoreGap','atrMult','capital','riskUsd','maxRisk','leverage','feePct','marginPct','scanLimit','minScore','scanInterval'].forEach(id=>{const v=localStorage.getItem('shakil_'+id);if(v!==null)$(id).value=v;});}
+function saveSettings(){['emaLength','engulfVol','scoreGap','atrMult','capital','riskUsd','maxRisk','leverage','feePct','marginPct','scanLimit','minScore','scanInterval'].forEach(id=>localStorage.setItem('shakil_'+id,$(id).value));$('serviceInfo').textContent='تنظیمات ذخیره شد.';}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.page).classList.add('active');if(b.dataset.page==='chart'&&!state.chart)setTimeout(initChart,50);}));
+$('testBtn').onclick=testConnection;$('refreshBtn').onclick=testConnection;$('scanBtn').onclick=scanMarket;$('scanBtn2').onclick=toggleAutoScan;$('loadChart').onclick=loadChart;$('loadDepth').onclick=loadDepth;$('calcRisk').onclick=calcRisk;$('saveSettings').onclick=saveSettings;
+$('clearCache').onclick=()=>{Object.keys(localStorage).filter(k=>k.startsWith('shakil_')).forEach(k=>localStorage.removeItem(k));location.reload();};
+loadSettings();
+testConnection();
+</script>
+</body>
+</html>
