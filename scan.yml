@@ -1,4 +1,3 @@
-
 name: Run Scanner
 
 on:
@@ -24,6 +23,15 @@ jobs:
 
       - name: Install dependencies
         run: pip install requests
+
+      - name: Check scanner file
+        run: |
+          echo "Checking scanner file..."
+          ls -la
+          test -f "scan. py" || {
+            echo "ERROR: scan. py not found"
+            exit 1
+          }
 
       - name: Run MEXC scanner
         run: python "scan. py"
