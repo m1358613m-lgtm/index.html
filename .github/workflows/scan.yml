@@ -1,23 +1,46 @@
+
 name: Run Scanner
+
 on:
   workflow_dispatch:
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "*/30 * * * *"
+
+permissions:
+  contents: write
+
 jobs:
-  run:
+  scan:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install requests
-      - run: python scan.py
-      - run: |
-          git config user.name bot
-          git config user.email bot@users.noreply.github.com
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Check scanner file
+        run: |
+          echo "Checking scanner file..."
+          ls -la
+          test -f "scan. py" || {
+            echo "ERROR: scan. py not found"
+            exit 1
+          }
+
+      - name: Run MEXC scanner
+        run: python "scan. py"
+
+      - name: Save scan results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data.json
-          git commit -m "update data" || echo "no change"
+          git diff --cached --quiet || git commit -m "Update scanner data"
           git push
