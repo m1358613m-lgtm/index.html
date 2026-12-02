@@ -87,15 +87,39 @@ const fmt=(v,d=6)=>Number.isFinite(Number(v))?Number(v).toLocaleString('en-US',{
 function setConn(ok,msg){$('connDot').classList.toggle('ok',!!ok);$('connText').textContent=msg|| (ok?'اتصال برقرار':'اتصال ناموفق');$('serviceInfo').textContent=msg||'';}
 function proxyUrl(target){return WORKER_URL+'?url='+encodeURIComponent(target);}
 async function api(path,params={},timeout=15000){
- const u=new URL(API+path);Object.entries(params).forEach(([k,v])=>{if(v!==undefined&&v!==null&&v!=='')u.searchParams.set(k,v)});
- const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),timeout);
+ const u=new URL(API+path);
+ Object.entries(params).forEach(([k,v])=>{
+  if(v!==undefined&&v!==null&&v!=='')
+   u.searchParams.set(k,v);
+ });
+ const ctrl=new AbortController();
+ const timer=setTimeout(()=>ctrl.abort(),timeout);
  try{
-  const res=await fetch(proxyUrl(u.toString()),{signal:ctrl.signal,cache:'no-store'});
-  if(!res.ok)throw new Error('HTTP '+res.status);
-  const j=await res.json();
-  if(j.success===false||j.result===false|| (j.code!==undefined&&Number(j.code)!==0))throw new Error(j.message||j.error||('API code '+j.code));
+  const res=await fetch(proxyUrl(u.toString()),{
+   signal:ctrl.signal,
+   cache:'no-store'
+  });
+  const body=await res.text();
+  if(!res.ok){
+   throw new Error(
+    'مسیر: '+path+
+    ' | HTTP '+res.status+
+    ' | پاسخ سرور: '+body.slice(0,500)
+   );
+  }
+  let j;
+  try{j=JSON.parse(body);}
+  catch(e){
+   throw new Error('پاسخ JSON نامعتبر از '+path+': '+body.slice(0,300));
+  }
+  if(j.success===false||j.result===false||
+    (j.code!==undefined&&Number(j.code)!==0)){
+   throw new Error('خطای API در '+path+': '+(j.message||j.error||j.code));
+  }
   return j;
- }finally{clearTimeout(timer);}
+ }finally{
+  clearTimeout(timer);
+ }
 }
 function dataOf(j){return j?.data??j?.result?.data??j?.result??j;}
 function arrOf(j){const d=dataOf(j);return Array.isArray(d)?d:(Array.isArray(d?.data)?d.data:[]);}
