@@ -38,10 +38,10 @@
 </section>
 <section id="scanner" class="page">
  <div class="row section"><div class="field"><label>تعداد نماد برای اسکن</label><input id="scanLimit" type="number" min="3" max="30" value="15"></div><div class="field"><label>حداقل امتیاز سیگنال</label><input id="minScore" type="number" min="50" max="95" value="70"></div><div class="field"><label>فاصله اسکن (ثانیه)</label><input id="scanInterval" type="number" min="30" max="900" value="180"></div><button class="primary" id="scanBtn2">شروع اسکن</button></div>
- <div class="card"><h3>نتیجه اسکن چندتایم‌فریمی (4H / 1H / 15M / 5M)</h3><div class="tablewrap"><table><thead><tr><th>نماد</th><th>سیگنال</th><th>امتیاز</th><th>قیمت</th><th>Entry</th><th>SL</th><th>TP1</th><th>TP2</th><th>TP3</th><th>الگو</th></tr></thead><tbody id="scanResults"><tr><td colspan="10" class="muted">برای شروع، اسکن بازار را بزنید.</td></tr></tbody></table></div><p class="muted small" id="scanProgress"></p><p class="muted small time-info" id="scanTimeInfo">زمان اسکن به وقت ایران: هنوز اسکن موفقی انجام نشده است.</p></div>
+ <div class="card"><h3>نتیجه اسکن چندتایم‌فریمی (4H / 1H / 15M / 5M)</h3><div class="tablewrap"><table><thead><tr><th>نماد</th><th>سیگنال</th><th>امتیاز</th><th>اطمینان تخمینی</th><th>قیمت</th><th>Entry</th><th>SL</th><th>TP1</th><th>TP2</th><th>TP3</th><th>الگو</th></tr></thead><tbody id="scanResults"><tr><td colspan="11" class="muted">برای شروع، اسکن بازار را بزنید.</td></tr></tbody></table></div><p class="muted small" id="scanProgress"></p><p class="muted small time-info" id="scanTimeInfo">زمان اسکن به وقت ایران: هنوز اسکن موفقی انجام نشده است.</p></div>
 </section>
 <section id="chart" class="page">
- <div class="row section"><div class="field"><label>نماد</label><select id="chartSymbol"></select></div><div class="field"><label>تایم‌فریم</label><select id="chartTf"><option value="Min5">5 دقیقه</option><option value="Min15">15 دقیقه</option><option value="Min60">1 ساعت</option><option value="Hour4">4 ساعت</option><option value="Day1">روزانه</option></select></div><button class="primary" id="loadChart">بارگذاری نمودار</button></div>
+ <div class="row section"><div class="field"><label>جست‌وجوی نماد در نمودار</label><input id="chartSearch" type="search" placeholder="مثلاً BTC یا SOL" autocomplete="off"><div id="chartSearchInfo" class="muted small search-info">برای پیدا کردن نماد، بخشی از نام آن را وارد کنید.</div></div><div class="field"><label>نماد</label><select id="chartSymbol"></select></div><div class="field"><label>تایم‌فریم</label><select id="chartTf"><option value="Min5">5 دقیقه</option><option value="Min15">15 دقیقه</option><option value="Min60">1 ساعت</option><option value="Hour4">4 ساعت</option><option value="Day1">روزانه</option></select></div><button class="primary" id="loadChart">بارگذاری نمودار</button></div>
  <div class="card section"><div id="priceChart" class="chartbox"></div></div>
  <div class="grid"><div class="card"><h3>تحلیل تکنیکال</h3><div id="chartAnalysis" class="muted">نماد و تایم‌فریم را انتخاب کنید.</div></div><div class="card"><h3>سطوح فیبوناچی</h3><div id="fibLevels" class="muted">پس از تشکیل الگوی معتبر نمایش داده می‌شود.</div></div></div>
 </section>
@@ -81,7 +81,7 @@ const WORKER_URL='https://shakil.m1358613m.workers.dev/';
 const API='https://api.mexc.com/api/v1';
 const SCAN_DATA_URL='https://raw.githubusercontent.com/m1358613m-lgtm/index.html/main/data.json';
 const $=id=>document.getElementById(id);
-const state={contracts:[],tickers:[],tickerMap:new Map(),signals:[],chart:null,candleSeries:null,emaSeries:null,scanBusy:false,autoTimer:null,depthSymbols:[],scanStartedAt:null,scanFinishedAt:null,lastSuccessfulScanAt:null};
+const state={contracts:[],tickers:[],tickerMap:new Map(),signals:[],chart:null,candleSeries:null,emaSeries:null,chartPriceLines:[],scanBusy:false,autoTimer:null,depthSymbols:[],scanStartedAt:null,scanFinishedAt:null,lastSuccessfulScanAt:null};
 const num=v=>{const n=Number(v);return Number.isFinite(n)?n:NaN};
 const fmt=(v,d=6)=>Number.isFinite(Number(v))?Number(v).toLocaleString('en-US',{maximumFractionDigits:d}):'—';
 function tehranDateTime(value=Date.now()){
@@ -167,7 +167,7 @@ function populateSymbols(){
  chart.innerHTML=syms.map(s=>'<option value="'+s.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">'+s+'</option>').join('');
  if(syms.includes(oldChart))chart.value=oldChart;
  state.depthSymbols=syms;
- filterDepthSymbols();
+ filterDepthSymbols();filterChartSymbols();
 }
 function normalizeSearch(s){return String(s||'').toUpperCase().replace(/[_\-/\s]/g,'').trim();}
 function filterDepthSymbols(){
@@ -184,6 +184,21 @@ function filterDepthSymbols(){
  el.innerHTML=matches.map(s=>'<option value="'+s.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">'+s+'</option>').join('');
  if(matches.includes(old))el.value=old;
  $('depthSearchInfo').textContent=q?'نتیجه جست‌وجو: '+matches.length+' نماد':'تعداد نمادهای قابل انتخاب: '+matches.length;
+}
+function filterChartSymbols(){
+ const el=$('chartSymbol'),search=$('chartSearch');if(!el||!search)return;
+ const old=el.value,q=normalizeSearch(search.value);
+ const matches=state.depthSymbols.filter(s=>normalizeSearch(s).includes(q));
+ if(!matches.length){
+  el.innerHTML='<option value="" disabled selected>نمادی پیدا نشد</option>';
+  el.disabled=true;
+  $('chartSearchInfo').textContent='نمادی با این عبارت پیدا نشد؛ عبارت دیگری وارد کنید.';
+  return;
+ }
+ el.disabled=false;
+ el.innerHTML=matches.map(s=>'<option value="'+s.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">'+s+'</option>').join('');
+ if(matches.includes(old))el.value=old;
+ $('chartSearchInfo').textContent=q?'نتیجه جست‌وجو: '+matches.length+' نماد':'تعداد نمادهای قابل انتخاب: '+matches.length;
 }
 function intervalCount(tf){return tf==='Hour4'?240:tf==='Min60'?230:tf==='Min15'?220:tf==='Min5'?220:220;}
 function normalizeKlines(j){
@@ -256,12 +271,13 @@ function makeSignal(a4,a1,a15,a5,price){
  const atrVal=a5.atr||price*.01,mult=num($('atrMult').value)||1.5;
  const entry=price,stop=side==='LONG'?entry-atrVal*mult:side==='SHORT'?entry+atrVal*mult:NaN;
  const risk=Math.abs(entry-stop),tp1=side==='LONG'?entry+risk:side==='SHORT'?entry-risk:NaN,tp2=side==='LONG'?entry+2*risk:side==='SHORT'?entry-2*risk:NaN,tp3=side==='LONG'?entry+3*risk:side==='SHORT'?entry-3*risk:NaN;
- return {side,score:Math.max(L,S),longScore:L,shortScore:S,entry,stop,tp1,tp2,tp3,pattern:pat||'—',a4,a1,a15,a5};
+ const confidence=side==='WAIT'?null:Math.round(Math.min(95,Math.max(50,50+Math.abs(L-S)*0.55+(Math.max(L,S)-50)*0.25)));
+ return {side,score:Math.max(L,S),confidence,longScore:L,shortScore:S,entry,stop,tp1,tp2,tp3,pattern:pat||'—',a4,a1,a15,a5};
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function rowSignal(s){
  const cls=s.side==='LONG'?'long':s.side==='SHORT'?'short':'wait';
- return '<tr><td>'+esc(s.symbol)+'</td><td class="'+cls+'">'+s.side+'</td><td>'+s.score+'</td><td>'+fmt(s.price)+'</td><td>'+fmt(s.entry)+'</td><td>'+fmt(s.stop)+'</td><td>'+fmt(s.tp1)+'</td><td>'+fmt(s.tp2)+'</td><td>'+fmt(s.tp3)+'</td><td>'+esc(s.pattern)+'</td></tr>';
+ return '<tr><td>'+esc(s.symbol)+'</td><td class="'+cls+'">'+s.side+'</td><td>'+s.score+'</td><td>'+(s.confidence==null?'—':s.confidence+'%')+'</td><td>'+fmt(s.price)+'</td><td>'+fmt(s.entry)+'</td><td>'+fmt(s.stop)+'</td><td>'+fmt(s.tp1)+'</td><td>'+fmt(s.tp2)+'</td><td>'+fmt(s.tp3)+'</td><td>'+esc(s.pattern)+'</td></tr>';
 }
 
 async function scanMarket(){
@@ -290,7 +306,7 @@ async function scanMarket(){
   }
   state.signals=out.sort((a,b)=>b.score-a.score);
   const confirmed=state.signals.filter(s=>s.side!=='WAIT');
-  $('scanResults').innerHTML=state.signals.length?state.signals.map(rowSignal).join(''):'<tr><td colspan="10">داده تحلیلی دریافت نشد؛ اتصال یا محدودیت API را بررسی کنید.</td></tr>';
+  $('scanResults').innerHTML=state.signals.length?state.signals.map(rowSignal).join(''):'<tr><td colspan="11">داده تحلیلی دریافت نشد؛ اتصال یا محدودیت API را بررسی کنید.</td></tr>';
   $('dashSignals').innerHTML=confirmed.length?confirmed.slice(0,8).map(s=>`<tr><td>${esc(s.symbol)}</td><td class="${s.side==='LONG'?'long':'short'}">${s.side}</td><td>${s.score}</td><td>${fmt(s.price)}</td><td>${fmt(s.entry)}</td><td>${fmt(s.stop)}</td><td>${fmt(s.tp1)}</td><td>${tehranDateTime()}</td></tr>`).join(''):'<tr><td colspan="7">در این اسکن سیگنال تأییدشده‌ای پیدا نشد.</td></tr>';
   $('scanStatus').textContent=`پایان: ${confirmed.length} سیگنال`;
   $('scanProgress').textContent=`فهرست data.json: ${universe.total} نماد | نماد معتبر مشترک: ${universe.selected.length} | بررسی‌شده: ${out.length} | خطای کندل: ${failed} | سیگنال تأییدشده: ${confirmed.length} | زمان به‌روزرسانی فهرست: ${tehranDateTime(universe.updated)}`;
@@ -319,8 +335,14 @@ async function loadChart(){
   state.candleSeries.setData(k.map(x=>({time:x.time,open:x.open,high:x.high,low:x.low,close:x.close})));
   const e=ema(k.map(x=>x.close),len);state.emaSeries.setData(k.map((x,i)=>e[i]==null?null:{time:x.time,value:e[i]}).filter(Boolean));
   state.chart.timeScale().fitContent();
+  state.chartPriceLines.forEach(line=>{try{state.candleSeries.removePriceLine(line);}catch(_){}});state.chartPriceLines=[];
   const a=analyzeTf(k,len),pat=a.pattern;
-  $('chartAnalysis').innerHTML=`قیمت: <b>${fmt(a.price)}</b><br>EMA${len}: <b>${fmt(a.ema)}</b><br>RSI: <b>${fmt(a.rsi,2)}</b><br>MACD: <b>${fmt(a.macd,8)}</b><br>ATR: <b>${fmt(a.atr)}</b><br>روند: <b class="${a.trend==='UP'?'green':a.trend==='DOWN'?'red':''}">${a.trend}</b><br>الگو: <b>${esc(pat||'بدون الگوی معتبر')}</b>`;
+  const signal=state.signals.find(x=>x.symbol===sym&&x.side!=='WAIT');
+  if(signal){
+   const levels=[['Entry',signal.entry,'#e5b84b'],['SL',signal.stop,'#ff5964'],['TP1',signal.tp1,'#20c997'],['TP2',signal.tp2,'#20c997'],['TP3',signal.tp3,'#20c997']];
+   levels.forEach(([title,value,color])=>{if(Number.isFinite(value))state.chartPriceLines.push(state.candleSeries.createPriceLine({price:value,color,lineWidth:1,lineStyle:2,axisLabelVisible:true,title}));});
+  }
+  $('chartAnalysis').innerHTML=`قیمت: <b>${fmt(a.price)}</b><br>EMA${len}: <b>${fmt(a.ema)}</b><br>RSI: <b>${fmt(a.rsi,2)}</b><br>MACD: <b>${fmt(a.macd,8)}</b><br>ATR: <b>${fmt(a.atr)}</b><br>روند: <b class="${a.trend==='UP'?'green':a.trend==='DOWN'?'red':''}">${a.trend}</b><br>الگو: <b>${esc(pat||'بدون الگوی معتبر')}</b><br>سیگنال آخرین اسکن: <b class="${signal?.side==='LONG'?'green':'red'}">${signal?signal.side:'بدون سیگنال'}</b><br>اطمینان تخمینی: <b>${signal?.confidence!=null?signal.confidence+'%':'—'}</b><br><span class="muted small">درصد اطمینان الگوریتمی است و احتمال واقعی برد یا تضمین سود نیست.</span>`;
   if(pat){
    const last=k[k.length-1],swing=k.slice(-40),hi=Math.max(...swing.map(x=>x.high)),lo=Math.min(...swing.map(x=>x.low)),range=hi-lo;
    const bull=pat==='BULLISH ENGULFING',levels=bull?[0,.236,.382,.5,.618,.786,1].map(x=>hi-range*x):[0,.236,.382,.5,.618,.786,1].map(x=>lo+range*x);
@@ -363,7 +385,7 @@ function toggleAutoScan(){
 function loadSettings(){['emaLength','engulfVol','scoreGap','atrMult','capital','riskUsd','maxRisk','leverage','feePct','marginPct','scanLimit','minScore','scanInterval'].forEach(id=>{const v=localStorage.getItem('shakil_'+id);if(v!==null)$(id).value=v;});}
 function saveSettings(){['emaLength','engulfVol','scoreGap','atrMult','capital','riskUsd','maxRisk','leverage','feePct','marginPct','scanLimit','minScore','scanInterval'].forEach(id=>localStorage.setItem('shakil_'+id,$(id).value));$('serviceInfo').textContent='تنظیمات ذخیره شد.';}
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.page).classList.add('active');if(b.dataset.page==='chart'&&!state.chart)setTimeout(initChart,50);}));
-$('testBtn').onclick=testConnection;$('refreshBtn').onclick=testConnection;$('scanBtn').onclick=scanMarket;$('scanBtn2').onclick=toggleAutoScan;$('loadChart').onclick=loadChart;$('loadDepth').onclick=loadDepth;$('calcRisk').onclick=calcRisk;$('depthSearch').addEventListener('input',filterDepthSymbols);
+$('testBtn').onclick=testConnection;$('refreshBtn').onclick=testConnection;$('scanBtn').onclick=scanMarket;$('scanBtn2').onclick=toggleAutoScan;$('loadChart').onclick=loadChart;$('loadDepth').onclick=loadDepth;$('calcRisk').onclick=calcRisk;$('depthSearch').addEventListener('input',filterDepthSymbols);$('chartSearch').addEventListener('input',filterChartSymbols);
 $('clearCache').onclick=()=>{Object.keys(localStorage).filter(k=>k.startsWith('shakil_')).forEach(k=>localStorage.removeItem(k));location.reload();};
 loadSettings();renderScanTimes();
 testConnection();
