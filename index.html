@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
@@ -9,7 +8,7 @@
 <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 <style>
 :root{--bg:#090b10;--panel:#11151e;--panel2:#171d29;--line:#283142;--gold:#e5b84b;--txt:#e8edf5;--muted:#91a0b5;--green:#20c997;--red:#ff5964;--cyan:#49c6e5;--yellow:#f2c14e}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:Tahoma,Arial,sans-serif;font-size:13px}header{padding:14px 16px;background:#0d1119;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font-size:18px;color:var(--gold);margin:0}.sub{font-size:11px;color:var(--muted);margin-top:5px}.status{display:flex;align-items:center;gap:7px;color:var(--muted)}.dot{width:9px;height:9px;border-radius:50%;background:var(--red);display:inline-block}.dot.ok{background:var(--green);box-shadow:0 0 8px #20c99788}.tabs{display:flex;gap:6px;overflow:auto;padding:10px;background:#0d1119;border-bottom:1px solid var(--line)}button,input,select{font:inherit}button{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:9px 13px;cursor:pointer}button.active,button.primary{background:#5b4517;border-color:var(--gold);color:#ffe6a3}button:disabled{opacity:.5;cursor:wait}.tab{white-space:nowrap}.wrap{padding:12px;max-width:1200px;margin:auto}.page{display:none}.page.active{display:block}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px;min-width:0}.card h3{margin:0 0 10px;color:var(--gold);font-size:13px}.metric{font-size:20px;font-weight:bold;margin-top:8px;direction:ltr;text-align:right}.muted{color:var(--muted)}.green{color:var(--green)}.red{color:var(--red)}.gold{color:var(--gold)}.cyan{color:var(--cyan)}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.field{display:flex;flex-direction:column;gap:5px;min-width:110px}.field label{font-size:11px;color:var(--muted)}input,select{width:100%;background:#0b0f16;color:var(--txt);border:1px solid var(--line);border-radius:7px;padding:9px;min-width:0}table{width:100%;border-collapse:collapse;min-width:650px}th,td{padding:9px 7px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}th{color:var(--muted);font-weight:normal;background:#151b26;position:sticky;top:0}td{font-size:12px}.tablewrap{overflow:auto;max-height:65vh;border-radius:8px}.pill{padding:4px 8px;border-radius:20px;font-size:11px;background:#273142}.long{color:var(--green)}.short{color:var(--red)}.wait{color:var(--yellow)}.small{font-size:11px}.notice{padding:10px;border:1px solid #69531e;background:#2a2211;border-radius:8px;color:#f5d88d;line-height:1.8;margin-bottom:10px}.chartbox{height:360px;width:100%;direction:ltr}.section{margin-bottom:12px}.signal{font-size:18px;font-weight:bold}.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kv div{background:#0b1018;border:1px solid var(--line);border-radius:8px;padding:9px}.kv b{display:block;margin-top:5px;direction:ltr;text-align:right}.hide{display:none!important}.footer{color:var(--muted);font-size:10px;text-align:center;padding:20px}@media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{padding:8px}.chartbox{height:300px}.metric{font-size:17px}}@media(max-width:390px){.grid{grid-template-columns:1fr 1fr}.card{padding:10px}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:Tahoma,Arial,sans-serif;font-size:13px}header{padding:14px 16px;background:#0d1119;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font-size:18px;color:var(--gold);margin:0}.sub{font-size:11px;color:var(--muted);margin-top:5px}.status{display:flex;align-items:center;gap:7px;color:var(--muted)}.dot{width:9px;height:9px;border-radius:50%;background:var(--red);display:inline-block}.dot.ok{background:var(--green);box-shadow:0 0 8px #20c99788}.tabs{display:flex;gap:6px;overflow:auto;padding:10px;background:#0d1119;border-bottom:1px solid var(--line)}button,input,select{font:inherit}button{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:9px 13px;cursor:pointer}button.active,button.primary{background:#5b4517;border-color:var(--gold);color:#ffe6a3}button:disabled{opacity:.5;cursor:wait}.tab{white-space:nowrap}.wrap{padding:12px;max-width:1200px;margin:auto}.page{display:none}.page.active{display:block}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px;min-width:0}.card h3{margin:0 0 10px;color:var(--gold);font-size:13px}.metric{font-size:20px;font-weight:bold;margin-top:8px;direction:ltr;text-align:right}.muted{color:var(--muted)}.green{color:var(--green)}.red{color:var(--red)}.gold{color:var(--gold)}.cyan{color:var(--cyan)}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.field{display:flex;flex-direction:column;gap:5px;min-width:110px}.field label{font-size:11px;color:var(--muted)}input,select{width:100%;background:#0b0f16;color:var(--txt);border:1px solid var(--line);border-radius:7px;padding:9px;min-width:0}table{width:100%;border-collapse:collapse;min-width:650px}th,td{padding:9px 7px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}th{color:var(--muted);font-weight:normal;background:#151b26;position:sticky;top:0}td{font-size:12px}.tablewrap{overflow:auto;max-height:65vh;border-radius:8px}.pill{padding:4px 8px;border-radius:20px;font-size:11px;background:#273142}.long{color:var(--green)}.short{color:var(--red)}.wait{color:var(--yellow)}.small{font-size:11px}.notice{padding:10px;border:1px solid #69531e;background:#2a2211;border-radius:8px;color:#f5d88d;line-height:1.8;margin-bottom:10px}.chartbox{height:360px;width:100%;direction:ltr}.section{margin-bottom:12px}.signal{font-size:18px;font-weight:bold}.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kv div{background:#0b1018;border:1px solid var(--line);border-radius:8px;padding:9px}.kv b{display:block;margin-top:5px;direction:ltr;text-align:right}.hide{display:none!important}.footer{color:var(--muted);font-size:10px;text-align:center;padding:20px}.time-info{line-height:1.9;margin-top:8px;white-space:normal}.search-info{min-height:18px;margin-top:5px}@media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{padding:8px}.chartbox{height:300px}.metric{font-size:17px}}@media(max-width:390px){.grid{grid-template-columns:1fr 1fr}.card{padding:10px}}
 </style>
 </head>
 <body>
@@ -39,7 +38,7 @@
 </section>
 <section id="scanner" class="page">
  <div class="row section"><div class="field"><label>تعداد نماد برای اسکن</label><input id="scanLimit" type="number" min="3" max="30" value="15"></div><div class="field"><label>حداقل امتیاز سیگنال</label><input id="minScore" type="number" min="50" max="95" value="70"></div><div class="field"><label>فاصله اسکن (ثانیه)</label><input id="scanInterval" type="number" min="30" max="900" value="180"></div><button class="primary" id="scanBtn2">شروع اسکن</button></div>
- <div class="card"><h3>نتیجه اسکن چندتایم‌فریمی (4H / 1H / 15M / 5M)</h3><div class="tablewrap"><table><thead><tr><th>نماد</th><th>سیگنال</th><th>امتیاز</th><th>قیمت</th><th>Entry</th><th>SL</th><th>TP1</th><th>TP2</th><th>TP3</th><th>الگو</th></tr></thead><tbody id="scanResults"><tr><td colspan="10" class="muted">برای شروع، اسکن بازار را بزنید.</td></tr></tbody></table></div><p class="muted small" id="scanProgress"></p></div>
+ <div class="card"><h3>نتیجه اسکن چندتایم‌فریمی (4H / 1H / 15M / 5M)</h3><div class="tablewrap"><table><thead><tr><th>نماد</th><th>سیگنال</th><th>امتیاز</th><th>قیمت</th><th>Entry</th><th>SL</th><th>TP1</th><th>TP2</th><th>TP3</th><th>الگو</th></tr></thead><tbody id="scanResults"><tr><td colspan="10" class="muted">برای شروع، اسکن بازار را بزنید.</td></tr></tbody></table></div><p class="muted small" id="scanProgress"></p><p class="muted small time-info" id="scanTimeInfo">زمان اسکن به وقت ایران: هنوز اسکن موفقی انجام نشده است.</p></div>
 </section>
 <section id="chart" class="page">
  <div class="row section"><div class="field"><label>نماد</label><select id="chartSymbol"></select></div><div class="field"><label>تایم‌فریم</label><select id="chartTf"><option value="Min5">5 دقیقه</option><option value="Min15">15 دقیقه</option><option value="Min60">1 ساعت</option><option value="Hour4">4 ساعت</option><option value="Day1">روزانه</option></select></div><button class="primary" id="loadChart">بارگذاری نمودار</button></div>
@@ -47,7 +46,7 @@
  <div class="grid"><div class="card"><h3>تحلیل تکنیکال</h3><div id="chartAnalysis" class="muted">نماد و تایم‌فریم را انتخاب کنید.</div></div><div class="card"><h3>سطوح فیبوناچی</h3><div id="fibLevels" class="muted">پس از تشکیل الگوی معتبر نمایش داده می‌شود.</div></div></div>
 </section>
 <section id="orderbook" class="page">
- <div class="row section"><div class="field"><label>نماد</label><select id="depthSymbol"></select></div><button class="primary" id="loadDepth">دریافت دفتر سفارش</button></div>
+ <div class="row section"><div class="field"><label>جست‌وجوی نماد</label><input id="depthSearch" type="search" placeholder="مثلاً BTC یا ETH" autocomplete="off"><div id="depthSearchInfo" class="muted small search-info">برای پیدا کردن نماد، بخشی از نام آن را وارد کنید.</div></div><div class="field"><label>نماد</label><select id="depthSymbol"></select></div><button class="primary" id="loadDepth">دریافت دفتر سفارش</button></div>
  <div class="notice">دفتر سفارش، سفارش‌های باز خرید و فروش را نشان می‌دهد؛ این داده به‌تنهایی اثبات‌کننده معاملات انجام‌شده یا فعالیت قطعی نهنگ‌ها نیست. در این نسخه، دریافت عمق بازار از REST انجام می‌شود تا به اتصال WebSocket وابسته نباشد.</div>
  <div class="grid"><div class="card"><h3 class="green">خرید (Bids)</h3><div class="tablewrap"><table><thead><tr><th>قیمت</th><th>حجم</th></tr></thead><tbody id="bids"><tr><td colspan="2">—</td></tr></tbody></table></div></div><div class="card"><h3 class="red">فروش (Asks)</h3><div class="tablewrap"><table><thead><tr><th>قیمت</th><th>حجم</th></tr></thead><tbody id="asks"><tr><td colspan="2">—</td></tr></tbody></table></div></div></div>
  <p class="muted small" id="depthInfo"></p>
@@ -82,9 +81,19 @@ const WORKER_URL='https://shakil.m1358613m.workers.dev/';
 const API='https://api.mexc.com/api/v1';
 const SCAN_DATA_URL='https://raw.githubusercontent.com/m1358613m-lgtm/index.html/main/data.json';
 const $=id=>document.getElementById(id);
-const state={contracts:[],tickers:[],tickerMap:new Map(),signals:[],chart:null,candleSeries:null,emaSeries:null,scanBusy:false,autoTimer:null};
+const state={contracts:[],tickers:[],tickerMap:new Map(),signals:[],chart:null,candleSeries:null,emaSeries:null,scanBusy:false,autoTimer:null,depthSymbols:[],scanStartedAt:null,scanFinishedAt:null,lastSuccessfulScanAt:null};
 const num=v=>{const n=Number(v);return Number.isFinite(n)?n:NaN};
 const fmt=(v,d=6)=>Number.isFinite(Number(v))?Number(v).toLocaleString('en-US',{maximumFractionDigits:d}):'—';
+function tehranDateTime(value=Date.now()){
+ return new Intl.DateTimeFormat('fa-IR',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(new Date(value));
+}
+function renderScanTimes(){
+ const el=$('scanTimeInfo');if(!el)return;
+ const start=state.scanStartedAt?tehranDateTime(state.scanStartedAt):'—';
+ const finish=state.scanFinishedAt?tehranDateTime(state.scanFinishedAt):'در حال اجرا';
+ const success=state.lastSuccessfulScanAt?tehranDateTime(state.lastSuccessfulScanAt):'هنوز ثبت نشده';
+ el.textContent='زمان‌ها به وقت ایران | شروع آخرین اسکن: '+start+' | پایان آخرین اسکن: '+finish+' | آخرین اسکن موفق: '+success;
+}
 function setConn(ok,msg){$('connDot').classList.toggle('ok',!!ok);$('connText').textContent=msg|| (ok?'اتصال برقرار':'اتصال ناموفق');$('serviceInfo').textContent=msg||'';}
 function proxyUrl(target){return WORKER_URL+'?url='+encodeURIComponent(target);}
 async function api(path,params={},timeout=15000){
@@ -144,7 +153,7 @@ async function loadContractsAndTickers(){
  state.contracts=cs;state.tickers=ts;state.tickerMap=new Map(ts.map(t=>[t.symbol,t]));
  $('contractCount').textContent=cs.length;$('tickerCount').textContent=ts.length;
  populateSymbols();setConn(true,'اتصال برقرار • قرارداد و قیمت دریافت شد');
- $('lastCheck').textContent=new Date().toLocaleTimeString('fa-IR');
+ $('lastCheck').textContent=tehranDateTime();
  return true;
 }
 async function testConnection(){
@@ -154,7 +163,27 @@ async function testConnection(){
 }
 function populateSymbols(){
  const syms=[...new Set(state.tickers.map(t=>t.symbol))].sort();
- ['chartSymbol','depthSymbol'].forEach(id=>{const el=$(id),old=el.value;el.innerHTML=syms.map(s=>'<option value="'+s.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">'+s+'</option>').join('');if(syms.includes(old))el.value=old;});
+ const chart=$('chartSymbol'),oldChart=chart.value;
+ chart.innerHTML=syms.map(s=>'<option value="'+s.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">'+s+'</option>').join('');
+ if(syms.includes(oldChart))chart.value=oldChart;
+ state.depthSymbols=syms;
+ filterDepthSymbols();
+}
+function normalizeSearch(s){return String(s||'').toUpperCase().replace(/[_\-/\s]/g,'').trim();}
+function filterDepthSymbols(){
+ const el=$('depthSymbol'),search=$('depthSearch');if(!el||!search)return;
+ const old=el.value,q=normalizeSearch(search.value);
+ const matches=state.depthSymbols.filter(s=>normalizeSearch(s).includes(q));
+ if(!matches.length){
+  el.innerHTML='<option value="" disabled selected>نمادی پیدا نشد</option>';
+  el.disabled=true;
+  $('depthSearchInfo').textContent='نمادی با این عبارت پیدا نشد؛ عبارت دیگری وارد کنید.';
+  return;
+ }
+ el.disabled=false;
+ el.innerHTML=matches.map(s=>'<option value="'+s.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">'+s+'</option>').join('');
+ if(matches.includes(old))el.value=old;
+ $('depthSearchInfo').textContent=q?'نتیجه جست‌وجو: '+matches.length+' نماد':'تعداد نمادهای قابل انتخاب: '+matches.length;
 }
 function intervalCount(tf){return tf==='Hour4'?240:tf==='Min60'?230:tf==='Min15'?220:tf==='Min5'?220:220;}
 function normalizeKlines(j){
@@ -237,7 +266,8 @@ function rowSignal(s){
 
 async function scanMarket(){
  if(state.scanBusy)return;
- state.scanBusy=true;$('scanStatus').textContent='در حال اسکن';$('scanProgress').textContent='در حال آماده‌سازی فهرست نمادها…';
+ state.scanBusy=true;state.scanStartedAt=Date.now();state.scanFinishedAt=null;renderScanTimes();
+ $('scanStatus').textContent='در حال اسکن';$('scanProgress').textContent='در حال آماده‌سازی فهرست نمادها…';
  $('scanBtn').disabled=$('scanBtn2').disabled=true;
  try{
   await loadContractsAndTickers();
@@ -247,7 +277,7 @@ async function scanMarket(){
   const out=[];let failed=0;
   for(let i=0;i<picks.length;i++){
    const t=picks[i];
-   $('scanProgress').textContent=`بررسی ${i+1} از ${picks.length}: ${t.symbol} | فهرست ${new Date(universe.updated).toLocaleString('fa-IR')}`;
+   $('scanProgress').textContent=`بررسی ${i+1} از ${picks.length}: ${t.symbol} | زمان به‌روزرسانی فهرست: ${tehranDateTime(universe.updated)}`;
    try{
     const [k4,k1,k15,k5]=await Promise.all([fetchKlines(t.symbol,'Hour4',240),fetchKlines(t.symbol,'Min60',220),fetchKlines(t.symbol,'Min15',220),fetchKlines(t.symbol,'Min5',220)]);
     const len=Math.max(9,Math.min(200,parseInt($('emaLength').value)||20));
@@ -261,14 +291,18 @@ async function scanMarket(){
   state.signals=out.sort((a,b)=>b.score-a.score);
   const confirmed=state.signals.filter(s=>s.side!=='WAIT');
   $('scanResults').innerHTML=state.signals.length?state.signals.map(rowSignal).join(''):'<tr><td colspan="10">داده تحلیلی دریافت نشد؛ اتصال یا محدودیت API را بررسی کنید.</td></tr>';
-  $('dashSignals').innerHTML=confirmed.length?confirmed.slice(0,8).map(s=>`<tr><td>${esc(s.symbol)}</td><td class="${s.side==='LONG'?'long':'short'}">${s.side}</td><td>${s.score}</td><td>${fmt(s.price)}</td><td>${fmt(s.entry)}</td><td>${fmt(s.stop)}</td><td>${fmt(s.tp1)}</td><td>${new Date().toLocaleTimeString('fa-IR')}</td></tr>`).join(''):'<tr><td colspan="7">در این اسکن سیگنال تأییدشده‌ای پیدا نشد.</td></tr>';
+  $('dashSignals').innerHTML=confirmed.length?confirmed.slice(0,8).map(s=>`<tr><td>${esc(s.symbol)}</td><td class="${s.side==='LONG'?'long':'short'}">${s.side}</td><td>${s.score}</td><td>${fmt(s.price)}</td><td>${fmt(s.entry)}</td><td>${fmt(s.stop)}</td><td>${fmt(s.tp1)}</td><td>${tehranDateTime()}</td></tr>`).join(''):'<tr><td colspan="7">در این اسکن سیگنال تأییدشده‌ای پیدا نشد.</td></tr>';
   $('scanStatus').textContent=`پایان: ${confirmed.length} سیگنال`;
-  $('scanProgress').textContent=`فهرست data.json: ${universe.total} نماد | نماد معتبر مشترک: ${universe.selected.length} | بررسی‌شده: ${out.length} | خطای کندل: ${failed} | سیگنال تأییدشده: ${confirmed.length} | زمان فهرست: ${new Date(universe.updated).toLocaleString('fa-IR')}`;
-  $('lastCheck').textContent=new Date().toLocaleTimeString('fa-IR');
+  $('scanProgress').textContent=`فهرست data.json: ${universe.total} نماد | نماد معتبر مشترک: ${universe.selected.length} | بررسی‌شده: ${out.length} | خطای کندل: ${failed} | سیگنال تأییدشده: ${confirmed.length} | زمان به‌روزرسانی فهرست: ${tehranDateTime(universe.updated)}`;
+  $('lastCheck').textContent=tehranDateTime();
+  state.lastSuccessfulScanAt=Date.now();
  }catch(e){
   $('scanStatus').textContent='خطا';$('scanProgress').textContent='خطا: '+e.message;
   if(String(e.message).includes('data.json')||String(e.message).includes('فهرست'))setConn(false,e.message);
- }finally{state.scanBusy=false;$('scanBtn').disabled=$('scanBtn2').disabled=false;}
+ }finally{
+  state.scanFinishedAt=Date.now();renderScanTimes();
+  state.scanBusy=false;$('scanBtn').disabled=$('scanBtn2').disabled=false;
+ }
 }
 function initChart(){
  if(!window.LightweightCharts){$('priceChart').textContent='کتابخانه نمودار بارگذاری نشد؛ اتصال اینترنت را بررسی کنید.';return;}
@@ -296,6 +330,7 @@ async function loadChart(){
 }
 async function loadDepth(){
  const sym=$('depthSymbol').value;if(!sym)return;
+ $('depthInfo').textContent='در حال دریافت دفتر سفارش '+sym+'…';
  try{
   const j=await api('/contract/depth/'+encodeURIComponent(sym),{limit:20});
   const d=dataOf(j)||{},b=d.bids||d.bid||[],a=d.asks||d.ask||[];
@@ -303,7 +338,7 @@ async function loadDepth(){
   const bids=b.map(norm).filter(x=>x.p>0).sort((x,y)=>y.p-x.p).slice(0,20),asks=a.map(norm).filter(x=>x.p>0).sort((x,y)=>x.p-y.p).slice(0,20);
   $('bids').innerHTML=bids.map(x=>`<tr class="green"><td>${fmt(x.p)}</td><td>${fmt(x.q,4)}</td></tr>`).join('')||'<tr><td colspan="2">داده خرید موجود نیست</td></tr>';
   $('asks').innerHTML=asks.map(x=>`<tr class="red"><td>${fmt(x.p)}</td><td>${fmt(x.q,4)}</td></tr>`).join('')||'<tr><td colspan="2">داده فروش موجود نیست</td></tr>';
-  $('depthInfo').textContent='آخرین دریافت: '+new Date().toLocaleTimeString('fa-IR');
+  $('depthInfo').textContent='نماد: '+sym+' | آخرین دریافت به وقت ایران: '+tehranDateTime();
  }catch(e){$('depthInfo').textContent='دریافت دفتر سفارش ناموفق: '+e.message;}
 }
 function calcRisk(){
@@ -328,9 +363,9 @@ function toggleAutoScan(){
 function loadSettings(){['emaLength','engulfVol','scoreGap','atrMult','capital','riskUsd','maxRisk','leverage','feePct','marginPct','scanLimit','minScore','scanInterval'].forEach(id=>{const v=localStorage.getItem('shakil_'+id);if(v!==null)$(id).value=v;});}
 function saveSettings(){['emaLength','engulfVol','scoreGap','atrMult','capital','riskUsd','maxRisk','leverage','feePct','marginPct','scanLimit','minScore','scanInterval'].forEach(id=>localStorage.setItem('shakil_'+id,$(id).value));$('serviceInfo').textContent='تنظیمات ذخیره شد.';}
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.page).classList.add('active');if(b.dataset.page==='chart'&&!state.chart)setTimeout(initChart,50);}));
-$('testBtn').onclick=testConnection;$('refreshBtn').onclick=testConnection;$('scanBtn').onclick=scanMarket;$('scanBtn2').onclick=toggleAutoScan;$('loadChart').onclick=loadChart;$('loadDepth').onclick=loadDepth;$('calcRisk').onclick=calcRisk;$('saveSettings').onclick=saveSettings;
+$('testBtn').onclick=testConnection;$('refreshBtn').onclick=testConnection;$('scanBtn').onclick=scanMarket;$('scanBtn2').onclick=toggleAutoScan;$('loadChart').onclick=loadChart;$('loadDepth').onclick=loadDepth;$('calcRisk').onclick=calcRisk;$('depthSearch').addEventListener('input',filterDepthSymbols);
 $('clearCache').onclick=()=>{Object.keys(localStorage).filter(k=>k.startsWith('shakil_')).forEach(k=>localStorage.removeItem(k));location.reload();};
-loadSettings();
+loadSettings();renderScanTimes();
 testConnection();
 </script>
 </body>
