@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
@@ -115,7 +116,7 @@ function parseTickers(j){
 }
 
 async function loadScannerUniverse(){
- const res=await fetch(SCAN_DATA_URL+'?t='+Date.now(),{cache:'no-store'});
+ const res=await fetch(proxyUrl(SCAN_DATA_URL+'?t='+Date.now()),{cache:'no-store'});
  if(!res.ok)throw new Error('خطای دریافت data.json: HTTP '+res.status);
  const payload=await res.json();
  const stamp=Date.parse(payload.updated||'');
