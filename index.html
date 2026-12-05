@@ -20,9 +20,9 @@ input,select{width:100%;background:#0b0f16;color:var(--txt);border:1px solid var
 .tablewrap{overflow:auto;max-height:65vh}table{width:100%;border-collapse:collapse;min-width:900px}th,td{padding:9px 7px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}th{color:var(--muted);background:#151b26;position:sticky;top:0}td{font-size:12px}
 .long{color:var(--green);font-weight:bold}.short{color:var(--red);font-weight:bold}.wait{color:var(--yellow)}.small{font-size:11px}.pill{padding:4px 7px;border-radius:20px;background:#273142;font-size:11px}
 .kv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kv div{background:#0b1018;border:1px solid var(--line);border-radius:8px;padding:9px}.kv b{display:block;margin-top:5px;direction:ltr;text-align:right}
-.engine-checks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.engine-checks label{display:flex;align-items:center;gap:7px;background:#0b1018;border:1px solid var(--line);border-radius:8px;padding:10px}.engine-checks input{width:auto;accent-color:var(--gold)}.detailgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.engine{background:#0b1018;border:1px solid var(--line);border-radius:8px;padding:10px;line-height:1.9}.engine h4{margin:0 0 4px;color:var(--gold)}.chartbox{height:320px;width:100%;direction:ltr}
+.engine-picks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%;margin:8px 0 12px}.engine-pick{display:flex;align-items:center;gap:8px;background:#0b1018;border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0}.engine-pick input{width:auto;accent-color:var(--gold);transform:scale(1.15)}.engine-pick span{font-size:12px}.detailgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.engine{background:#0b1018;border:1px solid var(--line);border-radius:8px;padding:10px;line-height:1.9}.engine h4{margin:0 0 4px;color:var(--gold)}.chartbox{height:320px;width:100%;direction:ltr}
 .footer{text-align:center;color:var(--muted);font-size:10px;padding:18px}
-@media(max-width:700px){.engine-checks{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{padding:8px}.detailgrid{grid-template-columns:1fr}.chartbox{height:270px}.metric{font-size:17px}}
+@media(max-width:700px){.engine-picks{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{padding:8px}.detailgrid{grid-template-columns:1fr}.chartbox{height:270px}.metric{font-size:17px}}
 </style>
 <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 </head>
@@ -36,7 +36,7 @@ input,select{width:100%;background:#0b0f16;color:var(--txt);border:1px solid var
 </nav>
 <main class="wrap">
 <section id="dashboard" class="page active">
- <div class="notice">چراغ سبز فقط دریافت موفق داده از Worker را نشان می‌دهد، نه اعتبار سیگنال. فقط موتورهای تیک‌خورده روی کندل‌های بسته‌شده اجرا می‌شوند. توافق چند موتور تضمین سود نیست.</div>
+ <div class="notice">چراغ سبز فقط دریافت موفق داده از Worker را نشان می‌دهد، نه اعتبار سیگنال. هر چهار موتور روی کندل‌های بسته‌شده اجرا می‌شوند. توافق چند موتور تضمین سود نیست.</div>
  <div class="grid">
   <div class="card"><span class="muted">قراردادهای USDT</span><div class="metric" id="contractCount">—</div></div>
   <div class="card"><span class="muted">قیمت‌های معتبر</span><div class="metric" id="tickerCount">—</div></div>
@@ -48,21 +48,21 @@ input,select{width:100%;background:#0b0f16;color:var(--txt);border:1px solid var
  <p class="muted small" id="serviceInfo">برای شروع، آزمایش اتصال را اجرا کنید.</p>
 </section>
 <section id="scanner" class="page">
- <div class="card engine-picker"><h3>انتخاب موتورهای تحلیل (امکان انتخاب یک یا چند موتور)</h3>
-  <div class="engine-checks">
-   <label><input class="engine-toggle" type="checkbox" value="RTM" checked> RTM</label>
-   <label><input class="engine-toggle" type="checkbox" value="ICT" checked> ICT</label>
-   <label><input class="engine-toggle" type="checkbox" value="LIT" checked> LIT</label>
-   <label><input class="engine-toggle" type="checkbox" value="SCALP" checked> اسکالپ هادلستون</label>
-  </div>
-  <div class="row" style="margin:10px 0 0"><button type="button" id="allEngines">انتخاب همه</button><button type="button" id="noEngines">پاک‌کردن انتخاب</button><span class="muted small" id="engineCount">۴ موتور فعال</span></div>
-  <p class="muted small">اگر فقط یک موتور انتخاب شود، همان موتور به‌تنهایی می‌تواند سیگنال LONG یا SHORT صادر کند. با چند موتور، توافق آن‌ها به‌صورت خودکار ثبت می‌شود.</p>
- </div>
  <div class="row">
   <div class="field"><label>تعداد نماد برای اسکن</label><input id="scanLimit" type="number" min="3" max="30" value="15"></div>
   <div class="field"><label>حداقل توافق موتور</label><select id="minAgreement"><option value="1">۱ موتور</option><option value="2" selected>۲ موتور</option><option value="3">۳ موتور</option><option value="4">۴ موتور</option></select></div>
   <div class="field"><label>فاصله اسکن خودکار (ثانیه)</label><input id="scanInterval" type="number" min="60" max="900" value="180"></div>
   <button class="primary" id="scanBtn2">شروع اسکن</button>
+ </div>
+ <div class="card"><h3>انتخاب موتورهای فعال</h3>
+  <div class="engine-picks">
+   <label class="engine-pick"><input class="engineToggle" type="checkbox" value="RTM" checked><span>RTM</span></label>
+   <label class="engine-pick"><input class="engineToggle" type="checkbox" value="ICT" checked><span>ICT</span></label>
+   <label class="engine-pick"><input class="engineToggle" type="checkbox" value="LIT" checked><span>LIT</span></label>
+   <label class="engine-pick"><input class="engineToggle" type="checkbox" value="اسکالپ هادلستون" checked><span>اسکالپ هادلستون</span></label>
+  </div>
+  <div class="row"><button type="button" id="selectAllEngines">انتخاب همه</button><button type="button" id="clearEngines">پاک‌کردن انتخاب‌ها</button><span class="muted small" id="engineSelectionInfo">۴ موتور فعال</span></div>
+  <p class="muted small">در حالت تک‌موتوره، همان موتور به‌تنهایی می‌تواند سیگنال بدهد. در حالت چندموتوره، حداقل توافق پیش‌فرض ۲ موتور است.</p>
  </div>
  <div class="card"><h3>نتیجه موتورهای انتخاب‌شده</h3><div class="tablewrap"><table><thead><tr><th>نماد</th><th>نتیجه</th><th>توافق</th><th>استراتژی‌های موافق</th><th>قیمت</th><th>Entry</th><th>SL</th><th>TP1</th><th>TP2</th><th>TP3</th><th>جزئیات</th></tr></thead><tbody id="scanRows"><tr><td colspan="11">برای شروع اسکن بازار را بزنید.</td></tr></tbody></table></div><p class="muted small" id="progress"></p></div>
 </section>
@@ -74,7 +74,7 @@ input,select{width:100%;background:#0b0f16;color:var(--txt);border:1px solid var
  </div>
  <div class="card"><div id="priceChart" class="chartbox"></div></div>
  <div class="card"><h3>خلاصه سیگنال و سطوح</h3><div id="signalSummary" class="muted">یک نماد انتخاب کنید یا از جدول اسکن روی جزئیات بزنید.</div></div>
- <div class="card"><h3>گزارش مستقل موتورهای فعال (دلیل تأیید یا رد)</h3><div id="engineDetails" class="detailgrid"><div class="muted">هنوز تحلیلی انتخاب نشده است.</div></div></div>
+ <div class="card"><h3>گزارش مستقل هر موتور (دلیل تأیید یا رد)</h3><div id="engineDetails" class="detailgrid"><div class="muted">هنوز تحلیلی انتخاب نشده است.</div></div></div>
 </section>
 <section id="risk" class="page">
  <div class="card"><h3>ماشین‌حساب حجم و ریسک</h3><div class="grid">
@@ -92,9 +92,9 @@ input,select{width:100%;background:#0b0f16;color:var(--txt);border:1px solid var
 <section id="settings" class="page">
  <div class="card"><h3>تنظیمات اسکن</h3><div class="grid">
   <div class="field"><label>تعداد نماد</label><input id="setLimit" type="number" value="15" min="3" max="30"></div>
-  <div class="field"><label>حداقل توافق</label><select id="setAgreement"><option value="2">۲ از ۴</option><option value="3">۳ از ۴</option><option value="4">۴ از ۴</option></select></div>
+  <div class="field"><label>حداقل توافق</label><select id="setAgreement"><option value="1">۱ موتور</option><option value="2" selected>۲ موتور</option><option value="3">۳ موتور</option><option value="4">۴ موتور</option></select></div>
  </div><button class="primary" id="saveSettings" style="margin-top:12px">ذخیره تنظیمات</button></div>
- <div class="card"><h3>محدودیت‌های این نسخه</h3><p class="muted" style="line-height:2">موتورها قواعد الگوریتمی مبتنی بر ساختار قیمت هستند، نه کپی دقیق روش اختصاصی مدرس‌ها و نه تضمین سود. با انتخاب یک موتور، همان موتور به‌تنهایی سیگنال می‌دهد؛ با چند موتور، تعداد موافقان به‌طور خودکار ثبت می‌شود. در حالت چندموتوره، حداقل توافق قابل تغییر است. بک‌تست، فورواردتست و تلگرام هنوز فعال نشده‌اند. این نسخه فقط تحلیل و سیگنال می‌دهد و سفارش ثبت نمی‌کند.</p></div>
+ <div class="card"><h3>محدودیت‌های این نسخه</h3><p class="muted" style="line-height:2">تعریف‌های RTM، ICT، LIT و اسکالپ در این فایل، قواعد الگوریتمی و قابل‌آزمون بر پایه ساختار قیمت هستند؛ کپی دقیق روش اختصاصی هیچ مدرس یا تضمین‌کننده نتیجه معاملاتی نیستند. بک‌تست، فورواردتست و تلگرام در این مرحله فعال نشده‌اند. برای دریافت کندل‌ها به Worker فعلی shakil نیاز است.</p></div>
 </section>
 <div class="footer">Shakil Trade Analyzer • MEXC Futures • تحلیل و سیگنال، بدون اجرای سفارش</div>
 </main>
@@ -104,16 +104,6 @@ const WORKER_URL='https://shakil.m1358613m.workers.dev/';
 const API='https://contract.mexc.com/api/v1/contract';
 const $=id=>document.getElementById(id);
 const state={contracts:[],tickers:[],tickerMap:new Map(),signals:[],busy:false,autoTimer:null,chart:null,candleSeries:null,selected:null};
-function selectedEngines(){return [...document.querySelectorAll('.engine-toggle:checked')].map(x=>x.value)}
-let previousEngineCount=4;
-function updateEngineCount(){
- const a=selectedEngines();$('engineCount').textContent=a.length+' موتور فعال';
- const sel=$('minAgreement'),old=Number(sel.value)||2;
- sel.innerHTML=[1,2,3,4].filter(x=>x<=Math.max(1,a.length)).map(x=>'<option value="'+x+'">'+x+' موتور</option>').join('');
- const desired=a.length===1?1:(previousEngineCount===1?Math.min(2,a.length):Math.min(Math.max(1,a.length),old));
- sel.value=String(desired);previousEngineCount=a.length;
-}
-
 const n=v=>{const x=Number(v);return Number.isFinite(x)?x:NaN};
 const fmt=(v,d=7)=>Number.isFinite(Number(v))?Number(v).toLocaleString('en-US',{maximumFractionDigits:d}):'—';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -230,38 +220,41 @@ function engineScalp(k5,k15,k1){
   return result('SHORT','جهت ۱۵دقیقه همسو، پولبک به EMA20 و شکست ساختار خرد نزولی');
  return result('WAIT','هم‌جهتی تایم‌فریم بالاتر، پولبک و شکست ساختار خرد هم‌زمان دیده نشد')
 }
+function selectedEngineNames(){return [...document.querySelectorAll('.engineToggle:checked')].map(x=>x.value)}
+function refreshEngineControls(){
+ const count=selectedEngineNames().length,sel=$('minAgreement'),old=Number(sel.value)||2;
+ $('engineSelectionInfo').textContent=count+' موتور فعال';
+ sel.innerHTML=Array.from({length:Math.max(1,count)},(_,i)=>`<option value="${i+1}">${i+1} موتور</option>`).join('');
+ sel.value=String(count===1?1:Math.min(Math.max(2,old),count));
+}
 function aggregate(k5,k15,k1,k4,price){
- const active=selectedEngines(),all={};
- if(active.includes('RTM'))all.RTM={name:'RTM',...engineRTM(k15)};
- if(active.includes('ICT'))all.ICT={name:'ICT',...engineICT(k15)};
- if(active.includes('LIT'))all.LIT={name:'LIT',...engineLIT(k15)};
- if(active.includes('SCALP'))all.SCALP={name:'اسکالپ هادلستون',...engineScalp(k5,k15,k1)};
- const engines=active.map(id=>all[id]).filter(Boolean),total=engines.length;
+ const all=[
+  {name:'RTM',...engineRTM(k15)},{name:'ICT',...engineICT(k15)},
+  {name:'LIT',...engineLIT(k15)},{name:'اسکالپ هادلستون',...engineScalp(k5,k15,k1)}
+ ];
+ const names=selectedEngineNames(),engines=all.filter(x=>names.includes(x.name)),total=engines.length;
  const longs=engines.filter(x=>x.side==='LONG').length,shorts=engines.filter(x=>x.side==='SHORT').length;
- const required=total===1?1:Math.max(1,Math.min(total,Number($('minAgreement').value)||Math.min(2,total)));
+ const required=total===1?1:Math.max(2,Math.min(total,Number($('minAgreement').value)||2));
  let side='WAIT',agree=0;
  if(total&&longs>=required&&longs>shorts){side='LONG';agree=longs}
  else if(total&&shorts>=required&&shorts>longs){side='SHORT';agree=shorts}
  const av=atr(k5),entry=price||k5.at(-1).close,dist=Math.max(av*1.5,entry*.002);
- const stop=side==='LONG'?entry-dist:side==='SHORT'?entry+dist:null;
- const risk=side==='WAIT'?0:Math.abs(entry-stop);
- const tp1=side==='LONG'?entry+risk:side==='SHORT'?entry-risk:null;
- const tp2=side==='LONG'?entry+2*risk:side==='SHORT'?entry-2*risk:null;
- const tp3=side==='LONG'?entry+3*risk:side==='SHORT'?entry-3*risk:null;
- const higher=trendBias(k4),mid=trendBias(k1);
+ const stop=side==='LONG'?entry-dist:side==='SHORT'?entry+dist:null,risk=side==='WAIT'?0:Math.abs(entry-stop);
+ const tp1=side==='LONG'?entry+risk:side==='SHORT'?entry-risk:null,tp2=side==='LONG'?entry+2*risk:side==='SHORT'?entry-2*risk:null,tp3=side==='LONG'?entry+3*risk:side==='SHORT'?entry-3*risk:null;
  const agreeNames=engines.filter(x=>x.side===side&&side!=='WAIT').map(x=>x.name);
  const conflicts=engines.filter(x=>x.side!=='WAIT'&&x.side!==side).length;
- return{side,agree,total,required,engines,agreeNames,conflicts,entry,stop,tp1,tp2,tp3,price,higherBias:higher,midBias:mid,confidence:side==='WAIT'?0:Math.max(0,Math.round(agree/Math.max(1,total)*100-conflicts*8))}
+ return{side,agree,total,required,engines,agreeNames,conflicts,entry,stop,tp1,tp2,tp3,price,higherBias:trendBias(k4),midBias:trendBias(k1),confidence:side==='WAIT'||!total?0:Math.round(agree/total*100-conflicts*8)}
 }
 function signalRow(s){
  const cls=s.side==='LONG'?'long':s.side==='SHORT'?'short':'wait';
  return `<tr><td>${esc(s.symbol)}</td><td class="${cls}">${s.side}</td><td>${s.agree}/${s.total}</td><td>${esc(s.agreeNames.join(' + ')||'—')}</td><td>${fmt(s.price)}</td><td>${fmt(s.entry)}</td><td>${fmt(s.stop)}</td><td>${fmt(s.tp1)}</td><td>${fmt(s.tp2)}</td><td>${fmt(s.tp3)}</td><td><button onclick="showDetails('${esc(s.symbol)}')">جزئیات</button></td></tr>`
 }
 async function scanMarket(){
- if(state.busy)return;if(!selectedEngines().length){$('progress').textContent='حداقل یک موتور تحلیل را انتخاب کنید.';return}state.busy=true;$('scanBtn').disabled=$('scanBtn2').disabled=true;$('progress').textContent='دریافت قراردادها و قیمت‌ها…';
+ if(state.busy)return;state.busy=true;$('scanBtn').disabled=$('scanBtn2').disabled=true;$('progress').textContent='دریافت قراردادها و قیمت‌ها…';
  try{
   if(!state.contracts.length||!state.tickers.length)await testConnection();
   if(!state.contracts.length)throw Error('فهرست قراردادها دریافت نشد');
+  if(!selectedEngineNames().length)throw Error('حداقل یک موتور را انتخاب کنید');
   const universe=state.contracts.filter(isUsdt).map(c=>{const symbol=symbolOf(c),t=state.tickerMap.get(symbol);return t?{symbol,last:t.last,vol:t.vol}:null}).filter(Boolean).sort((a,b)=>b.vol-a.vol);
   const limit=Math.max(3,Math.min(30,parseInt($('scanLimit').value)||15)),picks=universe.slice(0,limit),out=[];
   for(let i=0;i<picks.length;i++){
@@ -276,7 +269,7 @@ async function scanMarket(){
   const confirmed=state.signals.filter(x=>x.side!=='WAIT');
   $('scanRows').innerHTML=state.signals.length?state.signals.map(signalRow).join(''):'<tr><td colspan="11">داده کافی برای تحلیل دریافت نشد.</td></tr>';
   $('dashRows').innerHTML=confirmed.length?confirmed.slice(0,10).map(s=>`<tr><td>${esc(s.symbol)}</td><td class="${s.side==='LONG'?'long':'short'}">${s.side}</td><td>${s.agree}/${s.total}</td><td>${esc(s.agreeNames.join(' + '))}</td><td>${fmt(s.entry)}</td><td>${fmt(s.stop)}</td><td>${fmt(s.tp1)}</td><td>${fmt(s.tp2)}</td><td>${fmt(s.tp3)}</td></tr>`).join(''):'<tr><td colspan="9">سیگنال تأییدشده‌ای پیدا نشد.</td></tr>';
-  $('signalCount').textContent=confirmed.length;$('lastScan').textContent=new Date().toLocaleTimeString('fa-IR');$('progress').textContent=`قراردادهای معتبر: ${universe.length} | بررسی‌شده: ${out.length} | سیگنال‌ها: ${confirmed.length} | موتورهای فعال: ${selectedEngines().length} | حداقل توافق: ${$('minAgreement').value}`;
+  $('signalCount').textContent=confirmed.length;$('lastScan').textContent=new Date().toLocaleTimeString('fa-IR');$('progress').textContent=`قراردادهای معتبر: ${universe.length} | بررسی‌شده: ${out.length} | سیگنال‌های تأییدشده: ${confirmed.length} | موتورهای فعال: ${selectedEngineNames().join('، ')||'هیچ‌کدام'} | حداقل توافق: ${$('minAgreement').value}`;
   if(state.chart&&state.selected)showDetails(state.selected);
  }catch(e){$('progress').textContent='خطا: '+e.message}
  finally{state.busy=false;$('scanBtn').disabled=$('scanBtn2').disabled=false}
@@ -320,12 +313,12 @@ function toggleAuto(){
 }
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===b.dataset.page));if(b.dataset.page==='chart'&&!state.chart)setTimeout(initChart,50)});
 $('testBtn').onclick=testConnection;$('scanBtn').onclick=scanMarket;$('scanBtn2').onclick=toggleAuto;$('loadChart').onclick=loadChart;$('calcRisk').onclick=calcRisk;
-$('saveSettings').onclick=()=>{$('scanLimit').value=$('setLimit').value;$('minAgreement').value=$('setAgreement').value;alert('تنظیمات اعمال شد.')};
-document.querySelectorAll('.engine-toggle').forEach(x=>x.addEventListener('change',updateEngineCount));
-$('allEngines').onclick=()=>{document.querySelectorAll('.engine-toggle').forEach(x=>x.checked=true);updateEngineCount()};
-$('noEngines').onclick=()=>{document.querySelectorAll('.engine-toggle').forEach(x=>x.checked=false);updateEngineCount()};
+$('saveSettings').onclick=()=>{$('scanLimit').value=$('setLimit').value;$('minAgreement').value=$('setAgreement').value;refreshEngineControls();alert('تنظیمات اعمال شد.')};
 $('setLimit').value=$('scanLimit').value;$('setAgreement').value=$('minAgreement').value;
-updateEngineCount();
+document.querySelectorAll('.engineToggle').forEach(x=>x.addEventListener('change',refreshEngineControls));
+$('selectAllEngines').onclick=()=>{document.querySelectorAll('.engineToggle').forEach(x=>x.checked=true);refreshEngineControls()};
+$('clearEngines').onclick=()=>{document.querySelectorAll('.engineToggle').forEach(x=>x.checked=false);refreshEngineControls()};
+refreshEngineControls();
 testConnection();
 </script>
 </body>
