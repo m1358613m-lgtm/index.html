@@ -60,6 +60,7 @@ input,select{width:100%;background:#0b0f16;color:var(--txt);border:1px solid var
 <label class="engine-pick"><input class="engineToggle" type="checkbox" value="اسکالپ هادلستون" checked><span>اسکالپ هادلستون</span></label>
 </div><div class="row"><button type="button" id="selectAllEngines">انتخاب همه</button><button type="button" id="clearEngines">پاک‌کردن انتخاب‌ها</button><span class="muted small" id="engineSelectionInfo">۴ موتور فعال</span></div><p class="muted small">در حالت تک‌موتوره، همان موتور به‌تنهایی می‌تواند سیگنال بدهد. در حالت چندموتوره، حداقل توافق پیش‌فرض ۲ موتور است.</p></div>
 <div class="card"><h3>نتیجه موتورهای انتخاب‌شده</h3><div class="tablewrap"><table><thead><tr><th>نماد</th><th>نتیجه</th><th>توافق</th><th>استراتژی‌های موافق</th><th>قیمت</th><th>Entry</th><th>SL</th><th>TP1</th><th>TP2</th><th>TP3</th><th>جزئیات</th></tr></thead><tbody id="scanRows"><tr><td colspan="11">برای شروع اسکن بازار را بزنید.</td></tr></tbody></table></div><p class="muted small" id="progress"></p><div id="scanErrors"></div></div>
+<div class="card"><h3>تشخیص مستقل عملکرد موتورها</h3><div id="engineStats" class="grid"><div class="muted">پس از اسکن، آمار هر موتور نمایش داده می‌شود.</div></div><div class="tablewrap" style="margin-top:10px"><table style="min-width:1050px"><thead><tr><th>نماد</th><th>RTM</th><th>دلیل RTM</th><th>ICT</th><th>دلیل ICT</th><th>LIT</th><th>دلیل LIT</th><th>اسکالپ</th><th>دلیل اسکالپ</th></tr></thead><tbody id="engineDiagnosticRows"><tr><td colspan="9">هنوز اسکن انجام نشده است.</td></tr></tbody></table></div><p class="muted small">WAIT به معنی نبود شرایط ورود طبق قواعد فعلی همان موتور است؛ متن کنار آن نشان می‌دهد کدام شرط یا ترکیب برقرار نشده است. شمارنده «ورود» فقط تعداد خروجی‌های LONG و SHORT را می‌شمارد، نه معاملات سودده.</p></div>
 </section>
 <section id="chart" class="page">
 <div class="row"><div class="field"><label for="chartSymbolSearch">جست‌وجوی نماد (مثلاً BTC یا HYPE)</label><input id="chartSymbolSearch" type="search" placeholder="نام نماد را تایپ کنید..." autocomplete="off" inputmode="search"></div><div class="field"><label for="chartSymbol">نماد</label><select id="chartSymbol"></select></div><div class="field"><label>تایم‌فریم نمودار</label><select id="chartTf"><option value="Min5">۵ دقیقه</option><option value="Min15">۱۵ دقیقه</option><option value="Min60">۱ ساعت</option><option value="Hour4">۴ ساعت</option><option value="Day1">روزانه</option></select></div><button class="primary" id="loadChart">بارگذاری تحلیل</button></div>
@@ -230,6 +231,22 @@ function aggregate(k5,k15,k1,k4,price){
  return{side,agree,total,required,engines,agreeNames,conflicts,entry,stop,tp1,tp2,tp3,price,higherBias:trendBias(k4),midBias:trendBias(k1),confidence:side==='WAIT'||!total?0:Math.round(agree/total*100-conflicts*8)}
 }
 function signalRow(s){const cls=s.side==='LONG'?'long':s.side==='SHORT'?'short':'wait';return `<tr><td>${esc(s.symbol)}</td><td class="${cls}">${s.side}</td><td>${s.agree}/${s.total}</td><td>${esc(s.agreeNames.join(' + ')||'—')}</td><td>${fmt(s.price)}</td><td>${fmt(s.entry)}</td><td>${fmt(s.stop)}</td><td>${fmt(s.tp1)}</td><td>${fmt(s.tp2)}</td><td>${fmt(s.tp3)}</td><td><button onclick="showDetails('${esc(s.symbol)}')">جزئیات</button></td></tr>`}
+function renderEngineDiagnostics(rows){
+ const names=['RTM','ICT','LIT','اسکالپ هادلستون'];
+ const stats=names.filter(name=>selectedEngineNames().includes(name)).map(name=>{
+  const vals=rows.flatMap(s=>(s.engines||[]).filter(e=>e.name===name));
+  const longs=vals.filter(e=>e.side==='LONG').length,shorts=vals.filter(e=>e.side==='SHORT').length,waits=vals.filter(e=>e.side==='WAIT').length;
+  const reasons={};vals.filter(e=>e.side==='WAIT').forEach(e=>{reasons[e.reason]=(reasons[e.reason]||0)+1});
+  const top=Object.entries(reasons).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  return `<div class="card"><b>${esc(name)}</b><div class="small" style="line-height:2;margin-top:5px"><span class="long">LONG: ${longs}</span> | <span class="short">SHORT: ${shorts}</span> | <span class="wait">WAIT: ${waits}</span><br>بررسی: ${vals.length}<br><span class="muted">بیشترین محل توقف:</span><br>${top.length?top.map(([r,c])=>`${c} بار: ${esc(r)}`).join('<br>'):'توقفی ثبت نشده'}</div></div>`;
+ });
+ $('engineStats').innerHTML=stats.length?stats.join(''):'<div class="muted">هیچ موتوری انتخاب نشده است.</div>';
+ const byName=Object.fromEntries(names.map(name=>[name, name==='اسکالپ هادلستون'?'اسکالپ':name]));
+ $('engineDiagnosticRows').innerHTML=rows.length?rows.map(s=>{
+  const cells=names.map(name=>{const e=(s.engines||[]).find(x=>x.name===name);if(!e)return '<td>غیرفعال</td><td>—</td>';const cls=e.side==='LONG'?'long':e.side==='SHORT'?'short':'wait';return `<td class="${cls}">${e.side}</td><td style="white-space:normal;min-width:180px;text-align:right">${esc(e.reason)}</td>`});
+  return `<tr><td>${esc(s.symbol)}</td>${cells.join('')}</tr>`;
+ }).join(''):'<tr><td colspan="9">هیچ نمادی تحلیل نشد.</td></tr>';
+}
 function renderScanErrors(){
  const errors=state.scanErrors||[];
  const html=errors.length?`<div class="errorbox">تعداد نمادهای ناموفق: ${errors.length}<br>${errors.slice(0,30).map(e=>`<b>${esc(e.symbol)}</b>: ${esc(e.error)}`).join('<br>')}</div>`:'هیچ خطای دریافت کندلی ثبت نشد.';
@@ -262,6 +279,7 @@ async function scanMarket(){
    await new Promise(r=>setTimeout(r,120));
   }
   state.signals=out.sort((a,b)=>(b.agree-a.agree)||(b.confidence-a.confidence));
+  renderEngineDiagnostics(state.signals);
   const confirmed=state.signals.filter(x=>x.side!=='WAIT');
   $('scanRows').innerHTML=state.signals.length?state.signals.map(signalRow).join(''):'<tr><td colspan="11">هیچ نمادی با چهار تایم‌فریم معتبر برای تحلیل باقی نماند؛ جزئیات خطاها در همین صفحه و داشبورد آمده است.</td></tr>';
   $('dashRows').innerHTML=confirmed.length?confirmed.slice(0,10).map(s=>`<tr><td>${esc(s.symbol)}</td><td class="${s.side==='LONG'?'long':'short'}">${s.side}</td><td>${s.agree}/${s.total}</td><td>${esc(s.agreeNames.join(' + '))}</td><td>${fmt(s.entry)}</td><td>${fmt(s.stop)}</td><td>${fmt(s.tp1)}</td><td>${fmt(s.tp2)}</td><td>${fmt(s.tp3)}</td></tr>`).join(''):'<tr><td colspan="9">سیگنال تأییدشده‌ای پیدا نشد؛ ممکن است همه نتایج WAIT باشند.</td></tr>';
