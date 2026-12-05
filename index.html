@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#090b10">
-<title>Shakil Trade Analyzer — Multi Strategy</title>
+<title>Shakil Trade Analyzer — Multi Strategy (Data Diagnostics)</title>
 <style>
 :root{--bg:#090b10;--panel:#11151e;--panel2:#171d29;--line:#283142;--gold:#e5b84b;--txt:#e8edf5;--muted:#91a0b5;--green:#20c997;--red:#ff5964;--cyan:#49c6e5;--yellow:#f2c14e}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:13px Tahoma,Arial,sans-serif}
@@ -21,86 +21,54 @@ input,select{width:100%;background:#0b0f16;color:var(--txt);border:1px solid var
 .long{color:var(--green);font-weight:bold}.short{color:var(--red);font-weight:bold}.wait{color:var(--yellow)}.small{font-size:11px}.pill{padding:4px 7px;border-radius:20px;background:#273142;font-size:11px}
 .kv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kv div{background:#0b1018;border:1px solid var(--line);border-radius:8px;padding:9px}.kv b{display:block;margin-top:5px;direction:ltr;text-align:right}
 .engine-picks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%;margin:8px 0 12px}.engine-pick{display:flex;align-items:center;gap:8px;background:#0b1018;border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0}.engine-pick input{width:auto;accent-color:var(--gold);transform:scale(1.15)}.engine-pick span{font-size:12px}.detailgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.engine{background:#0b1018;border:1px solid var(--line);border-radius:8px;padding:10px;line-height:1.9}.engine h4{margin:0 0 4px;color:var(--gold)}.chartbox{height:320px;width:100%;direction:ltr}
-.footer{text-align:center;color:var(--muted);font-size:10px;padding:18px}
+.footer{text-align:center;color:var(--muted);font-size:10px;padding:18px}.errorbox{white-space:normal;line-height:1.8;color:#ff9aa1;background:#30171c;border:1px solid #71313b;border-radius:8px;padding:9px;margin:8px 0}
 @media(max-width:700px){.engine-picks{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{padding:8px}.detailgrid{grid-template-columns:1fr}.chartbox{height:270px}.metric{font-size:17px}}
 </style>
 <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 </head>
 <body>
-<header>
- <div><h1>SHAKIL TRADE ANALYZER</h1><div class="sub">تحلیل چنداستراتژی فیوچرز MEXC | فقط سیگنال، بدون ثبت سفارش</div></div>
- <div class="status"><span id="connDot" class="dot"></span><span id="connText">در انتظار اتصال</span></div>
-</header>
+<header><div><h1>SHAKIL TRADE ANALYZER</h1><div class="sub">تحلیل چنداستراتژی فیوچرز MEXC | فقط سیگنال، بدون ثبت سفارش</div></div><div class="status"><span id="connDot" class="dot"></span><span id="connText">در انتظار اتصال</span></div></header>
 <nav class="tabs">
- <button class="tab active" data-page="dashboard">داشبورد</button><button class="tab" data-page="scanner">اسکنر</button><button class="tab" data-page="chart">نمودار و جزئیات</button><button class="tab" data-page="risk">مدیریت ریسک</button><button class="tab" data-page="settings">تنظیمات</button>
+<button class="tab active" data-page="dashboard">داشبورد</button><button class="tab" data-page="scanner">اسکنر</button><button class="tab" data-page="chart">نمودار و جزئیات</button><button class="tab" data-page="risk">مدیریت ریسک</button><button class="tab" data-page="settings">تنظیمات</button>
 </nav>
 <main class="wrap">
 <section id="dashboard" class="page active">
- <div class="notice">چراغ سبز فقط دریافت موفق داده از Worker را نشان می‌دهد، نه اعتبار سیگنال. هر چهار موتور روی کندل‌های بسته‌شده اجرا می‌شوند. توافق چند موتور تضمین سود نیست.</div>
- <div class="grid">
-  <div class="card"><span class="muted">قراردادهای USDT</span><div class="metric" id="contractCount">—</div></div>
-  <div class="card"><span class="muted">قیمت‌های معتبر</span><div class="metric" id="tickerCount">—</div></div>
-  <div class="card"><span class="muted">آخرین اسکن</span><div class="metric" id="lastScan" style="font-size:14px">—</div></div>
-  <div class="card"><span class="muted">سیگنال‌های تأییدشده</span><div class="metric" id="signalCount">0</div></div>
- </div>
- <div class="row"><button class="primary" id="testBtn">آزمایش اتصال</button><button id="scanBtn">اسکن بازار</button></div>
- <div class="card"><h3>کنترل کیفیت داده‌های بازار</h3><div id="qualitySummary" class="muted small">پس از دریافت کندل‌ها، تازگی و تعداد داده‌ها اینجا نمایش داده می‌شود.</div><div class="tablewrap"><table style="min-width:650px"><thead><tr><th>نماد</th><th>تایم‌فریم</th><th>تعداد کندل خام</th><th>کندل بسته</th><th>آخرین کندل بسته</th><th>سن داده</th><th>وضعیت</th></tr></thead><tbody id="qualityRows"><tr><td colspan="7">هنوز داده‌ای بررسی نشده است.</td></tr></tbody></table></div></div>
- <div class="card"><h3>بهترین سیگنال‌های اسکن اخیر</h3><div class="tablewrap"><table><thead><tr><th>نماد</th><th>جهت</th><th>توافق</th><th>موتورهای موافق</th><th>ورود</th><th>حدضرر</th><th>TP1</th><th>TP2</th><th>TP3</th></tr></thead><tbody id="dashRows"><tr><td colspan="9">هنوز اسکن انجام نشده است.</td></tr></tbody></table></div></div>
- <p class="muted small" id="serviceInfo">برای شروع، آزمایش اتصال را اجرا کنید.</p>
+<div class="notice">چراغ سبز فقط دریافت موفق داده از Worker را نشان می‌دهد، نه اعتبار سیگنال. هر چهار موتور روی کندل‌های بسته‌شده اجرا می‌شوند. توافق چند موتور تضمین سود نیست.</div>
+<div class="grid">
+<div class="card"><span class="muted">قراردادهای USDT</span><div class="metric" id="contractCount">—</div></div>
+<div class="card"><span class="muted">قیمت‌های معتبر</span><div class="metric" id="tickerCount">—</div></div>
+<div class="card"><span class="muted">آخرین اسکن</span><div class="metric" id="lastScan" style="font-size:14px">—</div></div>
+<div class="card"><span class="muted">سیگنال‌های تأییدشده</span><div class="metric" id="signalCount">0</div></div>
+</div>
+<div class="row"><button class="primary" id="testBtn">آزمایش اتصال</button><button id="scanBtn">اسکن بازار</button></div>
+<div class="card"><h3>کنترل کیفیت داده‌های بازار</h3><div id="qualitySummary" class="muted small">پس از دریافت کندل‌ها، تازگی و تعداد داده‌ها اینجا نمایش داده می‌شود.</div><div class="tablewrap"><table style="min-width:780px"><thead><tr><th>نماد</th><th>تایم‌فریم</th><th>خام</th><th>بسته</th><th>آخرین کندل بسته</th><th>سن داده</th><th>وضعیت / خطا</th></tr></thead><tbody id="qualityRows"><tr><td colspan="7">هنوز داده‌ای بررسی نشده است.</td></tr></tbody></table></div></div>
+<div class="card"><h3>گزارش خطاهای اسکن</h3><div id="scanErrorReport" class="muted small">هنوز اسکن انجام نشده است.</div></div>
+<div class="card"><h3>بهترین سیگنال‌های اسکن اخیر</h3><div class="tablewrap"><table><thead><tr><th>نماد</th><th>جهت</th><th>توافق</th><th>موتورهای موافق</th><th>ورود</th><th>حدضرر</th><th>TP1</th><th>TP2</th><th>TP3</th></tr></thead><tbody id="dashRows"><tr><td colspan="9">هنوز اسکن انجام نشده است.</td></tr></tbody></table></div></div>
+<p class="muted small" id="serviceInfo">برای شروع، آزمایش اتصال را اجرا کنید.</p>
 </section>
 <section id="scanner" class="page">
- <div class="row">
-  <div class="field"><label>تعداد نماد برای اسکن</label><input id="scanLimit" type="number" min="3" max="30" value="15"></div>
-  <div class="field"><label>حداقل توافق موتور</label><select id="minAgreement"><option value="1">۱ موتور</option><option value="2" selected>۲ موتور</option><option value="3">۳ موتور</option><option value="4">۴ موتور</option></select></div>
-  <div class="field"><label>فاصله اسکن خودکار (ثانیه)</label><input id="scanInterval" type="number" min="60" max="900" value="180"></div>
-  <button class="primary" id="scanBtn2">شروع اسکن</button>
- </div>
- <div class="card"><h3>انتخاب موتورهای فعال</h3>
-  <div class="engine-picks">
-   <label class="engine-pick"><input class="engineToggle" type="checkbox" value="RTM" checked><span>RTM</span></label>
-   <label class="engine-pick"><input class="engineToggle" type="checkbox" value="ICT" checked><span>ICT</span></label>
-   <label class="engine-pick"><input class="engineToggle" type="checkbox" value="LIT" checked><span>LIT</span></label>
-   <label class="engine-pick"><input class="engineToggle" type="checkbox" value="اسکالپ هادلستون" checked><span>اسکالپ هادلستون</span></label>
-  </div>
-  <div class="row"><button type="button" id="selectAllEngines">انتخاب همه</button><button type="button" id="clearEngines">پاک‌کردن انتخاب‌ها</button><span class="muted small" id="engineSelectionInfo">۴ موتور فعال</span></div>
-  <p class="muted small">در حالت تک‌موتوره، همان موتور به‌تنهایی می‌تواند سیگنال بدهد. در حالت چندموتوره، حداقل توافق پیش‌فرض ۲ موتور است.</p>
- </div>
- <div class="card"><h3>نتیجه موتورهای انتخاب‌شده</h3><div class="tablewrap"><table><thead><tr><th>نماد</th><th>نتیجه</th><th>توافق</th><th>استراتژی‌های موافق</th><th>قیمت</th><th>Entry</th><th>SL</th><th>TP1</th><th>TP2</th><th>TP3</th><th>جزئیات</th></tr></thead><tbody id="scanRows"><tr><td colspan="11">برای شروع اسکن بازار را بزنید.</td></tr></tbody></table></div><p class="muted small" id="progress"></p></div>
+<div class="row">
+<div class="field"><label>تعداد نماد برای اسکن</label><input id="scanLimit" type="number" min="3" max="30" value="15"></div>
+<div class="field"><label>حداقل توافق موتور</label><select id="minAgreement"><option value="1">۱ موتور</option><option value="2" selected>۲ موتور</option><option value="3">۳ موتور</option><option value="4">۴ موتور</option></select></div>
+<div class="field"><label>فاصله اسکن خودکار (ثانیه)</label><input id="scanInterval" type="number" min="60" max="900" value="180"></div>
+<button class="primary" id="scanBtn2">شروع اسکن</button>
+</div>
+<div class="card"><h3>انتخاب موتورهای فعال</h3><div class="engine-picks">
+<label class="engine-pick"><input class="engineToggle" type="checkbox" value="RTM" checked><span>RTM</span></label>
+<label class="engine-pick"><input class="engineToggle" type="checkbox" value="ICT" checked><span>ICT</span></label>
+<label class="engine-pick"><input class="engineToggle" type="checkbox" value="LIT" checked><span>LIT</span></label>
+<label class="engine-pick"><input class="engineToggle" type="checkbox" value="اسکالپ هادلستون" checked><span>اسکالپ هادلستون</span></label>
+</div><div class="row"><button type="button" id="selectAllEngines">انتخاب همه</button><button type="button" id="clearEngines">پاک‌کردن انتخاب‌ها</button><span class="muted small" id="engineSelectionInfo">۴ موتور فعال</span></div><p class="muted small">در حالت تک‌موتوره، همان موتور به‌تنهایی می‌تواند سیگنال بدهد. در حالت چندموتوره، حداقل توافق پیش‌فرض ۲ موتور است.</p></div>
+<div class="card"><h3>نتیجه موتورهای انتخاب‌شده</h3><div class="tablewrap"><table><thead><tr><th>نماد</th><th>نتیجه</th><th>توافق</th><th>استراتژی‌های موافق</th><th>قیمت</th><th>Entry</th><th>SL</th><th>TP1</th><th>TP2</th><th>TP3</th><th>جزئیات</th></tr></thead><tbody id="scanRows"><tr><td colspan="11">برای شروع اسکن بازار را بزنید.</td></tr></tbody></table></div><p class="muted small" id="progress"></p><div id="scanErrors"></div></div>
 </section>
 <section id="chart" class="page">
- <div class="row">
-  <div class="field">
-   <label for="chartSymbolSearch">جست‌وجوی نماد (مثلاً BTC یا HYPE)</label>
-   <input id="chartSymbolSearch" type="search" placeholder="نام نماد را تایپ کنید..." autocomplete="off" inputmode="search">
-  </div>
-  <div class="field"><label for="chartSymbol">نماد</label><select id="chartSymbol"></select></div>
-  <div class="field"><label>تایم‌فریم نمودار</label><select id="chartTf"><option value="Min5">۵ دقیقه</option><option value="Min15">۱۵ دقیقه</option><option value="Min60">۱ ساعت</option><option value="Hour4">۴ ساعت</option><option value="Day1">روزانه</option></select></div>
-  <button class="primary" id="loadChart">بارگذاری تحلیل</button>
- </div>
- <div class="card"><div id="priceChart" class="chartbox"></div></div>
- <div class="card"><h3>خلاصه سیگنال و سطوح</h3><div id="signalSummary" class="muted">یک نماد انتخاب کنید یا از جدول اسکن روی جزئیات بزنید.</div></div>
- <div class="card"><h3>گزارش مستقل هر موتور (دلیل تأیید یا رد)</h3><div id="engineDetails" class="detailgrid"><div class="muted">هنوز تحلیلی انتخاب نشده است.</div></div></div>
+<div class="row"><div class="field"><label for="chartSymbolSearch">جست‌وجوی نماد (مثلاً BTC یا HYPE)</label><input id="chartSymbolSearch" type="search" placeholder="نام نماد را تایپ کنید..." autocomplete="off" inputmode="search"></div><div class="field"><label for="chartSymbol">نماد</label><select id="chartSymbol"></select></div><div class="field"><label>تایم‌فریم نمودار</label><select id="chartTf"><option value="Min5">۵ دقیقه</option><option value="Min15">۱۵ دقیقه</option><option value="Min60">۱ ساعت</option><option value="Hour4">۴ ساعت</option><option value="Day1">روزانه</option></select></div><button class="primary" id="loadChart">بارگذاری تحلیل</button></div>
+<div class="card"><div id="priceChart" class="chartbox"></div></div><div class="card"><h3>خلاصه سیگنال و سطوح</h3><div id="signalSummary" class="muted">یک نماد انتخاب کنید یا از جدول اسکن روی جزئیات بزنید.</div></div><div class="card"><h3>گزارش مستقل هر موتور (دلیل تأیید یا رد)</h3><div id="engineDetails" class="detailgrid"><div class="muted">هنوز تحلیلی انتخاب نشده است.</div></div></div>
 </section>
-<section id="risk" class="page">
- <div class="card"><h3>ماشین‌حساب حجم و ریسک</h3><div class="grid">
-  <div class="field"><label>سرمایه (USDT)</label><input id="capital" type="number" value="50"></div>
-  <div class="field"><label>ریسک دلاری</label><input id="riskUsd" type="number" value="1" step=".1"></div>
-  <div class="field"><label>حداکثر ریسک سرمایه (%)</label><input id="maxRisk" type="number" value="30" min="1" max="30"></div>
-  <div class="field"><label>اهرم</label><input id="leverage" type="number" value="20" min="1" max="125"></div>
-  <div class="field"><label>قیمت ورود</label><input id="entryPrice" type="number" step="any"></div>
-  <div class="field"><label>قیمت حدضرر</label><input id="stopPrice" type="number" step="any"></div>
-  <div class="field"><label>کارمزد هر سمت (%)</label><input id="feePct" type="number" value=".06" step=".01"></div>
-  <div class="field"><label>سقف مارجین (%)</label><input id="marginPct" type="number" value="80" min="1" max="100"></div>
- </div><button class="primary" id="calcRisk" style="margin-top:12px">محاسبه حجم</button></div>
- <div class="card"><h3>نتیجه</h3><div class="kv"><div>ریسک مجاز<b id="outRisk">—</b></div><div>حجم تخمینی<b id="outQty">—</b></div><div>ارزش پوزیشن<b id="outNotional">—</b></div><div>مارجین<b id="outMargin">—</b></div><div>زیان با کارمزد<b id="outLoss">—</b></div><div>ریسک سرمایه<b id="outPct">—</b></div></div></div>
-</section>
-<section id="settings" class="page">
- <div class="card"><h3>تنظیمات اسکن</h3><div class="grid">
-  <div class="field"><label>تعداد نماد</label><input id="setLimit" type="number" value="15" min="3" max="30"></div>
-  <div class="field"><label>حداقل توافق</label><select id="setAgreement"><option value="1">۱ موتور</option><option value="2" selected>۲ موتور</option><option value="3">۳ موتور</option><option value="4">۴ موتور</option></select></div>
- </div><button class="primary" id="saveSettings" style="margin-top:12px">ذخیره تنظیمات</button></div>
- <div class="card"><h3>محدودیت‌های این نسخه</h3><p class="muted" style="line-height:2">تعریف‌های RTM، ICT، LIT و اسکالپ در این فایل، قواعد الگوریتمی و قابل‌آزمون بر پایه ساختار قیمت هستند؛ کپی دقیق روش اختصاصی هیچ مدرس یا تضمین‌کننده نتیجه معاملاتی نیستند. بک‌تست، فورواردتست و تلگرام در این مرحله فعال نشده‌اند. برای دریافت کندل‌ها به Worker فعلی shakil نیاز است.</p></div>
-</section>
+<section id="risk" class="page"><div class="card"><h3>ماشین‌حساب حجم و ریسک</h3><div class="grid">
+<div class="field"><label>سرمایه (USDT)</label><input id="capital" type="number" value="50"></div><div class="field"><label>ریسک دلاری</label><input id="riskUsd" type="number" value="1" step=".1"></div><div class="field"><label>حداکثر ریسک سرمایه (%)</label><input id="maxRisk" type="number" value="30" min="1" max="30"></div><div class="field"><label>اهرم</label><input id="leverage" type="number" value="20" min="1" max="125"></div><div class="field"><label>قیمت ورود</label><input id="entryPrice" type="number" step="any"></div><div class="field"><label>قیمت حدضرر</label><input id="stopPrice" type="number" step="any"></div><div class="field"><label>کارمزد هر سمت (%)</label><input id="feePct" type="number" value=".06" step=".01"></div><div class="field"><label>سقف مارجین (%)</label><input id="marginPct" type="number" value="80" min="1" max="100"></div>
+</div><button class="primary" id="calcRisk" style="margin-top:12px">محاسبه حجم</button></div><div class="card"><h3>نتیجه</h3><div class="kv"><div>ریسک مجاز<b id="outRisk">—</b></div><div>حجم تخمینی<b id="outQty">—</b></div><div>ارزش پوزیشن<b id="outNotional">—</b></div><div>مارجین<b id="outMargin">—</b></div><div>زیان با کارمزد<b id="outLoss">—</b></div><div>ریسک سرمایه<b id="outPct">—</b></div></div></div></section>
+<section id="settings" class="page"><div class="card"><h3>تنظیمات اسکن</h3><div class="grid"><div class="field"><label>تعداد نماد</label><input id="setLimit" type="number" value="15" min="3" max="30"></div><div class="field"><label>حداقل توافق</label><select id="setAgreement"><option value="1">۱ موتور</option><option value="2" selected>۲ موتور</option><option value="3">۳ موتور</option><option value="4">۴ موتور</option></select></div></div><button class="primary" id="saveSettings" style="margin-top:12px">ذخیره تنظیمات</button></div><div class="card"><h3>محدودیت‌های این نسخه</h3><p class="muted" style="line-height:2">تعریف‌های RTM، ICT، LIT و اسکالپ در این فایل، قواعد الگوریتمی و قابل‌آزمون بر پایه ساختار قیمت هستند؛ کپی دقیق روش اختصاصی هیچ مدرس یا تضمین‌کننده نتیجه معاملاتی نیستند. بک‌تست، فورواردتست و تلگرام در این مرحله فعال نشده‌اند. برای دریافت کندل‌ها به Worker فعلی shakil نیاز است.</p></div></section>
 <div class="footer">Shakil Trade Analyzer • MEXC Futures • تحلیل و سیگنال، بدون اجرای سفارش</div>
 </main>
 <script>
@@ -108,7 +76,7 @@ input,select{width:100%;background:#0b0f16;color:var(--txt);border:1px solid var
 const WORKER_URL='https://shakil.m1358613m.workers.dev/';
 const API='https://contract.mexc.com/api/v1/contract';
 const $=id=>document.getElementById(id);
-const state={contracts:[],tickers:[],tickerMap:new Map(),signals:[],busy:false,autoTimer:null,chart:null,candleSeries:null,selected:null,allChartSymbols:[],dataQuality:[],tickerQuality:{raw:0,valid:0,unique:0,matched:0,unmatched:0}};
+const state={contracts:[],tickers:[],tickerMap:new Map(),signals:[],busy:false,autoTimer:null,chart:null,candleSeries:null,selected:null,allChartSymbols:[],dataQuality:[],scanErrors:[],tickerQuality:{raw:0,valid:0,unique:0,matched:0,unmatched:0}};
 const n=v=>{const x=Number(v);return Number.isFinite(x)?x:NaN};
 const fmt=(v,d=7)=>Number.isFinite(Number(v))?Number(v).toLocaleString('en-US',{maximumFractionDigits:d}):'—';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -117,130 +85,112 @@ function proxyUrl(url){return WORKER_URL+'?url='+encodeURIComponent(url)}
 async function api(path,params={},timeout=18000){
  const u=new URL(API+path);Object.entries(params).forEach(([k,v])=>{if(v!==undefined&&v!==null)u.searchParams.set(k,v)});
  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),timeout);
- try{const r=await fetch(proxyUrl(u.toString()),{signal:ctrl.signal,cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json();if(j.success===false||j.code&&Number(j.code)!==0)throw Error(j.message||'خطای API');return j}finally{clearTimeout(timer)}
+ try{
+  const r=await fetch(proxyUrl(u.toString()),{signal:ctrl.signal,cache:'no-store'});
+  if(!r.ok)throw Error('HTTP '+r.status+' از Worker');
+  const j=await r.json();
+  if(j.success===false||((j.code!==undefined)&&Number(j.code)!==0))throw Error(j.message||('کد خطای API: '+j.code));
+  return j;
+ }catch(e){if(e.name==='AbortError')throw Error('Timeout: پاسخ API در '+timeout+' میلی‌ثانیه نرسید');throw e}
+ finally{clearTimeout(timer)}
 }
 function payload(j){return j?.data??j?.result?.data??j?.result??j}
 function list(j){const d=payload(j);return Array.isArray(d)?d:(Array.isArray(d?.data)?d.data:[])}
 function symbolOf(x){return String(x.symbol||x.contractName||'').replace(/[-/]/g,'_').toUpperCase()}
 function isUsdt(x){const s=symbolOf(x);return s.endsWith('_USDT')||String(x.quoteCoin||x.quoteCurrency||'').toUpperCase()==='USDT'}
 function parseTickers(j){
- const raw=list(j);
- const parsed=raw.map(x=>({symbol:symbolOf(x),last:n(x.lastPrice??x.last??x.fairPrice??x.indexPrice),vol:n(x.amount24??x.volume24??x.vol24??x.volume??0)}));
- const valid=parsed.filter(x=>x.symbol&&x.last>0);
- const unique=new Map(valid.map(x=>[x.symbol,x]));
- state.tickerQuality={raw:raw.length,valid:valid.length,unique:unique.size,matched:0,unmatched:0};
- return [...unique.values()];
+ const raw=list(j),parsed=raw.map(x=>({symbol:symbolOf(x),last:n(x.lastPrice??x.last??x.fairPrice??x.indexPrice),vol:n(x.amount24??x.volume24??x.vol24??x.volume??0)}));
+ const valid=parsed.filter(x=>x.symbol&&x.last>0),unique=new Map(valid.map(x=>[x.symbol,x]));
+ state.tickerQuality={raw:raw.length,valid:valid.length,unique:unique.size,matched:0,unmatched:0};return [...unique.values()];
 }
 async function testConnection(){
- try{const [c,t]=await Promise.all([api('/detail'),api('/ticker')]);state.contracts=list(c).filter(isUsdt);state.tickers=parseTickers(t);state.tickerMap=new Map(state.tickers.map(x=>[x.symbol,x]));
- const contractSymbols=new Set(state.contracts.map(symbolOf));
- state.tickerQuality.matched=state.tickers.filter(x=>contractSymbols.has(x.symbol)).length;
- state.tickerQuality.unmatched=state.tickers.filter(x=>!contractSymbols.has(x.symbol)).length;
- $('contractCount').textContent=state.contracts.length;$('tickerCount').textContent=state.tickers.length;
- renderQuality();setStatus(true,'اتصال Worker و دریافت بازار برقرار است');fillSymbols();return true}
- catch(e){setStatus(false,'خطای اتصال: '+e.message);return false}
+ setStatus(false,'در حال آزمایش اتصال…');
+ try{
+  const [c,t]=await Promise.all([api('/detail'),api('/ticker')]);
+  const contracts=list(c),tickers=parseTickers(t);
+  if(!contracts.length)throw Error('پاسخ قراردادها خالی است یا ساختار آن قابل‌شناسایی نیست');
+  if(!tickers.length)throw Error('پاسخ تیکرها خالی است یا قیمت معتبر ندارد');
+  state.contracts=contracts.filter(isUsdt);state.tickers=tickers;state.tickerMap=new Map(tickers.map(x=>[x.symbol,x]));
+  const contractSymbols=new Set(state.contracts.map(symbolOf));
+  state.tickerQuality.matched=state.tickers.filter(x=>contractSymbols.has(x.symbol)).length;
+  state.tickerQuality.unmatched=state.tickers.filter(x=>!contractSymbols.has(x.symbol)).length;
+  $('contractCount').textContent=state.contracts.length;$('tickerCount').textContent=state.tickers.length;
+  if(!state.contracts.length)throw Error('هیچ قرارداد USDT در پاسخ قراردادها پیدا نشد');
+  if(!state.tickerQuality.matched)throw Error('هیچ نمادی بین قراردادها و تیکرها تطبیق داده نشد؛ قالب نمادها را بررسی کنید');
+  renderQuality();setStatus(true,'اتصال Worker و دریافت بازار برقرار است');fillSymbols();return true;
+ }catch(e){setStatus(false,'خطای اتصال: '+e.message);return false}
 }
-function fillSymbols(){
- state.allChartSymbols=[...new Set(state.contracts.map(symbolOf).filter(s=>s.endsWith('_USDT')&&state.tickerMap.has(s)))].sort();
- filterChartSymbols();
-}
+function fillSymbols(){state.allChartSymbols=[...new Set(state.contracts.map(symbolOf).filter(s=>s.endsWith('_USDT')&&state.tickerMap.has(s)))].sort();filterChartSymbols()}
 function filterChartSymbols(){
- const select=$('chartSymbol');
- const query=String($('chartSymbolSearch')?.value||'').trim().toUpperCase();
- const previous=select.value;
+ const select=$('chartSymbol'),query=String($('chartSymbolSearch')?.value||'').trim().toUpperCase(),previous=select.value;
  const matches=state.allChartSymbols.filter(s=>s.includes(query));
  select.innerHTML=matches.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('');
- if(matches.includes(previous)) select.value=previous;
- else if(matches.length) select.value=matches[0];
- else select.innerHTML='<option value="">نمادی پیدا نشد</option>';
+ if(matches.includes(previous))select.value=previous;else if(matches.length)select.value=matches[0];else select.innerHTML='<option value="">نمادی پیدا نشد</option>';
 }
 function normKlines(j){
  let d=payload(j);
  if(Array.isArray(d)){
   return d.map(x=>({time:n(x.time??x.t??x[0]),open:n(x.open??x.o??x[1]),high:n(x.high??x.h??x[2]),low:n(x.low??x.l??x[3]),close:n(x.close??x.c??x[4]),vol:n(x.vol??x.volume??x.v??x[5]??0)}))
-   .filter(x=>x.time>0&&x.open>0&&x.high>0&&x.low>0&&x.close>0)
-   .map(x=>({...x,time:x.time>1e12?Math.floor(x.time/1000):Math.floor(x.time)})).sort((a,b)=>a.time-b.time);
+  .filter(x=>x.time>0&&x.open>0&&x.high>0&&x.low>0&&x.close>0).map(x=>({...x,time:x.time>1e12?Math.floor(x.time/1000):Math.floor(x.time)})).sort((a,b)=>a.time-b.time);
  }
- // پاسخ استاندارد MEXC Futures معمولاً آرایه‌های جداگانه time/open/high/low/close برمی‌گرداند.
  if(d&&Array.isArray(d.time)){
-  const out=[];
-  for(let i=0;i<d.time.length;i++){
+  const out=[];for(let i=0;i<d.time.length;i++){
    const x={time:n(d.time[i]),open:n(d.open?.[i]),high:n(d.high?.[i]),low:n(d.low?.[i]),close:n(d.close?.[i]),vol:n(d.vol?.[i]??d.volume?.[i]??d.amount?.[i]??0)};
-   if(x.time>0&&x.open>0&&x.high>0&&x.low>0&&x.close>0){
-    if(x.time>1e12)x.time=Math.floor(x.time/1000);
-    out.push(x);
-   }
-  }
-  return out.sort((a,b)=>a.time-b.time);
+   if(x.time>0&&x.open>0&&x.high>0&&x.low>0&&x.close>0){if(x.time>1e12)x.time=Math.floor(x.time/1000);out.push(x)}
+  }return out.sort((a,b)=>a.time-b.time);
  }
  if(d&&Array.isArray(d.data))return normKlines({data:d.data});
  return [];
 }
 const intervalSeconds={Min5:300,Min15:900,Min60:3600,Hour4:14400,Day1:86400};
+function recordQuality(q){
+ state.dataQuality=state.dataQuality.filter(x=>!(x.symbol===q.symbol&&x.interval===q.interval));
+ state.dataQuality.push(q);if(state.dataQuality.length>120)state.dataQuality=state.dataQuality.slice(-120);renderQuality();
+}
 async function candles(symbol,interval,count=220){
  const now=Math.floor(Date.now()/1000),sec=intervalSeconds[interval]||300;
- const j=await api('/kline/'+encodeURIComponent(symbol),{interval,start:now-sec*count,end:now});
- const raw=normKlines(j),closed=raw.filter(x=>x.time+sec<=now-2),k=closed.slice(-count);
- const last=k.at(-1),age=last?Math.max(0,now-(last.time+sec)):null;
- const staleLimit=sec*2;
- const q={symbol,interval,rawCount:raw.length,closedCount:closed.length,lastTime:last?.time??null,ageSeconds:age,stale:!last||age>staleLimit,error:null};
- state.dataQuality=state.dataQuality.filter(x=>!(x.symbol===symbol&&x.interval===interval));
- state.dataQuality.push(q);renderQuality();
- if(k.length<55)throw Error(symbol+' '+interval+' کندل بسته کافی ندارد ('+k.length+')');
- return k
+ const q={symbol,interval,rawCount:0,closedCount:0,lastTime:null,ageSeconds:null,stale:true,error:null};
+ try{
+  const j=await api('/kline/'+encodeURIComponent(symbol),{interval,start:now-sec*count,end:now});
+  const raw=normKlines(j),closed=raw.filter(x=>x.time+sec<=now-2),k=closed.slice(-count),last=k.at(-1);
+  q.rawCount=raw.length;q.closedCount=closed.length;q.lastTime=last?.time??null;
+  q.ageSeconds=last?Math.max(0,now-(last.time+sec)):null;q.stale=!last||q.ageSeconds>sec*2;
+  if(k.length<55){q.error='کندل بسته کافی نیست: '+k.length+' از حداقل ۵۵';recordQuality(q);throw Error(q.error)}
+  if(q.stale){q.error='آخرین کندل بسته قدیمی است ('+ageText(q.ageSeconds)+')';recordQuality(q);throw Error(q.error)}
+  recordQuality(q);return k;
+ }catch(e){
+  if(!q.error)q.error=e.message||'خطای نامشخص دریافت کندل';
+  recordQuality(q);
+  throw Error(symbol+' / '+interval+': '+q.error);
+ }
 }
-function ageText(seconds){
- if(seconds==null)return '—';
- if(seconds<60)return Math.round(seconds)+' ثانیه';
- if(seconds<3600)return Math.floor(seconds/60)+' دقیقه';
- if(seconds<86400)return Math.floor(seconds/3600)+' ساعت';
- return Math.floor(seconds/86400)+' روز';
-}
+function ageText(seconds){if(seconds==null)return '—';if(seconds<60)return Math.round(seconds)+' ثانیه';if(seconds<3600)return Math.floor(seconds/60)+' دقیقه';if(seconds<86400)return Math.floor(seconds/3600)+' ساعت';return Math.floor(seconds/86400)+' روز'}
 function renderQuality(){
  const tq=state.tickerQuality||{};
- if($('qualitySummary'))$('qualitySummary').innerHTML=`تیکر خام: ${tq.raw||0} | معتبر: ${tq.valid||0} | یکتا: ${tq.unique||0} | منطبق با قرارداد: ${tq.matched||0} | خارج از فهرست قرارداد: ${tq.unmatched||0}<br>حد تازگی: حداکثر دو بازه کندل؛ این معیار یک هشدار عملیاتی است، نه تضمین صحت بازار.`;
+ if($('qualitySummary'))$('qualitySummary').innerHTML=`تیکر خام: ${tq.raw||0} | معتبر: ${tq.valid||0} | یکتا: ${tq.unique||0} | منطبق با قرارداد: ${tq.matched||0} | خارج از فهرست قرارداد: ${tq.unmatched||0}<br>حد تازگی: حداکثر دو بازه کندل؛ این معیار تضمین صحت بازار نیست.`;
  const rows=(state.dataQuality||[]).slice(-80);
  if($('qualityRows'))$('qualityRows').innerHTML=rows.length?rows.map(q=>{
-  const time=q.lastTime?new Date(q.lastTime*1000).toLocaleString('fa-IR'):'—';
-  const ok=!q.stale&&q.closedCount>=55;
-  return `<tr><td>${esc(q.symbol)}</td><td>${esc(q.interval)}</td><td>${q.rawCount}</td><td>${q.closedCount}</td><td>${time}</td><td>${ageText(q.ageSeconds)}</td><td class="${ok?'long':'wait'}">${ok?'تازه':'قدیمی/ناقص'}</td></tr>`
+  const time=q.lastTime?new Date(q.lastTime*1000).toLocaleString('fa-IR'):'—',ok=!q.error&&!q.stale&&q.closedCount>=55;
+  const status=q.error?'خطا: '+q.error:(ok?'تازه':'قدیمی / ناقص');
+  return `<tr><td>${esc(q.symbol)}</td><td>${esc(q.interval)}</td><td>${q.rawCount}</td><td>${q.closedCount}</td><td>${time}</td><td>${ageText(q.ageSeconds)}</td><td class="${ok?'long':'wait'}">${esc(status)}</td></tr>`;
  }).join(''):'<tr><td colspan="7">هنوز داده‌ای بررسی نشده است.</td></tr>';
 }
 function atr(k,p=14){if(k.length<p+1)return 0;let a=[];for(let i=1;i<k.length;i++)a.push(Math.max(k[i].high-k[i].low,Math.abs(k[i].high-k[i-1].close),Math.abs(k[i].low-k[i-1].close)));return a.slice(-p).reduce((s,x)=>s+x,0)/Math.min(p,a.length)}
 function ema(values,p){let out=[],m=2/(p+1),v=null;for(const x of values){v=v==null?x:x*m+v*(1-m);out.push(v)}return out}
 function mean(a){return a.length?a.reduce((s,x)=>s+x,0)/a.length:0}
-function pivots(k,left=2,right=2){
- const hi=[],lo=[];for(let i=left;i<k.length-right;i++){let H=true,L=true;for(let j=i-left;j<=i+right;j++){if(j===i)continue;if(k[j].high>=k[i].high)H=false;if(k[j].low<=k[i].low)L=false}if(H)hi.push({i,p:k[i].high});if(L)lo.push({i,p:k[i].low})}return{hi,lo}
-}
+function pivots(k,left=2,right=2){const hi=[],lo=[];for(let i=left;i<k.length-right;i++){let H=true,L=true;for(let j=i-left;j<=i+right;j++){if(j===i)continue;if(k[j].high>=k[i].high)H=false;if(k[j].low<=k[i].low)L=false}if(H)hi.push({i,p:k[i].high});if(L)lo.push({i,p:k[i].low})}return{hi,lo}}
 function result(side,reason,extra={}){return{side,reason,...extra}}
-function trendBias(k){
- const e=ema(k.map(x=>x.close),34),last=k.length-1;
- if(k[last].close>e[last]&&e[last]>e[last-5])return'LONG';
- if(k[last].close<e[last]&&e[last]<e[last-5])return'SHORT';
- return'WAIT'
-}
+function trendBias(k){const e=ema(k.map(x=>x.close),34),last=k.length-1;if(k[last].close>e[last]&&e[last]>e[last-5])return'LONG';if(k[last].close<e[last]&&e[last]<e[last-5])return'SHORT';return'WAIT'}
 function engineRTM(k){
  const a=atr(k),p=pivots(k),last=k.length-1;if(!a)return result('WAIT','ATR نامعتبر است');
  const scanStart=Math.max(10,last-45);let found=null;
- for(let i=last-3;i>=scanStart+5;i--){
-  const base=k.slice(i-4,i+1),rng=Math.max(...base.map(x=>x.high))-Math.min(...base.map(x=>x.low));
-  if(rng>a*1.35)continue;
-  const after=k.slice(i+1,Math.min(i+5,last));
-  if(after.length<2)continue;
-  const up=Math.max(...after.map(x=>x.high))-Math.max(...base.map(x=>x.high));
-  const down=Math.min(...base.map(x=>x.low))-Math.min(...after.map(x=>x.low));
-  if(up>a*1.7&&k[last].low<=Math.max(...base.map(x=>x.high))+a*.25&&k[last].close>Math.max(...base.map(x=>x.high))){found='LONG';break}
-  if(down>a*1.7&&k[last].high>=Math.min(...base.map(x=>x.low))-a*.25&&k[last].close<Math.min(...base.map(x=>x.low))){found='SHORT';break}
- }
+ for(let i=last-3;i>=scanStart+5;i--){const base=k.slice(i-4,i+1),rng=Math.max(...base.map(x=>x.high))-Math.min(...base.map(x=>x.low));if(rng>a*1.35)continue;const after=k.slice(i+1,Math.min(i+5,last));if(after.length<2)continue;const up=Math.max(...after.map(x=>x.high))-Math.max(...base.map(x=>x.high)),down=Math.min(...base.map(x=>x.low))-Math.min(...after.map(x=>x.low));if(up>a*1.7&&k[last].low<=Math.max(...base.map(x=>x.high))+a*.25&&k[last].close>Math.max(...base.map(x=>x.high))){found='LONG';break}if(down>a*1.7&&k[last].high>=Math.min(...base.map(x=>x.low))-a*.25&&k[last].close<Math.min(...base.map(x=>x.low))){found='SHORT';break}}
  return found?result(found,'ناحیه پایه فشرده، خروج قدرتمند و بازآزمایی ناحیه شناسایی شد'):result('WAIT','پایه معتبر همراه با خروج قدرتمند و بازآزمایی تازه پیدا نشد')
 }
 function engineICT(k){
  const a=atr(k),last=k.length-1;if(!a)return result('WAIT','ATR نامعتبر است');
- const p=pivots(k),recent=k.slice(-4),prior=k.slice(-24,-4);
- const ph=prior.length?Math.max(...prior.map(x=>x.high)):0,pl=prior.length?Math.min(...prior.map(x=>x.low)):0;
- const x=k[last],prev=k[last-1],sweepLow=x.low<pl-a*.04&&x.close>pl,sweepHigh=x.high>ph+a*.04&&x.close<ph;
- const bullFvg=last>=2&&k[last-2].high<x.low,bearFvg=last>=2&&k[last-2].low>x.high;
- const displacement=Math.abs(x.close-x.open)>a*.75;
+ const recent=k.slice(-4),prior=k.slice(-24,-4),ph=prior.length?Math.max(...prior.map(x=>x.high)):0,pl=prior.length?Math.min(...prior.map(x=>x.low)):0,x=k[last],prev=k[last-1];
+ const sweepLow=x.low<pl-a*.04&&x.close>pl,sweepHigh=x.high>ph+a*.04&&x.close<ph,bullFvg=last>=2&&k[last-2].high<x.low,bearFvg=last>=2&&k[last-2].low>x.high,displacement=Math.abs(x.close-x.open)>a*.75;
  if(sweepLow&&(displacement||bullFvg)&&x.close>x.open)return result('LONG','جمع‌آوری نقدینگی کف، بازپس‌گیری سطح و جابه‌جایی صعودی/FVG');
  if(sweepHigh&&(displacement||bearFvg)&&x.close<x.open)return result('SHORT','جمع‌آوری نقدینگی سقف، بازپس‌گیری سطح و جابه‌جایی نزولی/FVG');
  if(bullFvg&&displacement&&x.close>prev.close)return result('LONG','FVG صعودی همراه کندل جابه‌جایی؛ بدون sweep کامل');
@@ -248,10 +198,9 @@ function engineICT(k){
  return result('WAIT','ترکیب معتبر sweep نقدینگی و displacement/FVG تشکیل نشده است')
 }
 function engineLIT(k){
- const a=atr(k),last=k.length-1;if(!a)return result('WAIT','ATR نامعتبر است');
- const w=k.slice(-35,-3);if(w.length<15)return result('WAIT','تاریخچه کافی نیست');
+ const a=atr(k),last=k.length-1;if(!a)return result('WAIT','ATR نامعتبر است');const w=k.slice(-35,-3);if(w.length<15)return result('WAIT','تاریخچه کافی نیست');
  const highs=w.map(x=>x.high).sort((a,b)=>a-b),lows=w.map(x=>x.low).sort((a,b)=>a-b);
- const near=(arr)=>{for(let i=arr.length-1;i>=1;i--)if(Math.abs(arr[i]-arr[i-1])<=a*.18)return (arr[i]+arr[i-1])/2;return null};
+ const near=arr=>{for(let i=arr.length-1;i>=1;i--)if(Math.abs(arr[i]-arr[i-1])<=a*.18)return(arr[i]+arr[i-1])/2;return null};
  const eqH=near(highs),eqL=near(lows),x=k[last];
  if(eqL!=null&&x.low<eqL-a*.04&&x.close>eqL&&x.close>x.open)return result('LONG','شکست موقت کف‌های هم‌سطح و بازگشت قیمت بالای استخر نقدینگی');
  if(eqH!=null&&x.high>eqH+a*.04&&x.close<eqH&&x.close<x.open)return result('SHORT','شکست موقت سقف‌های هم‌سطح و بازگشت قیمت زیر استخر نقدینگی');
@@ -259,76 +208,74 @@ function engineLIT(k){
 }
 function engineScalp(k5,k15,k1){
  const k=k5,a=atr(k),last=k.length-1;if(!a)return result('WAIT','ATR نامعتبر است');
- const bias15=trendBias(k15),bias1=trendBias(k1),cl=k.map(x=>x.close),e=ema(cl,20),x=k[last],prev=k[last-1];
- const recentHigh=Math.max(...k.slice(-12,-2).map(z=>z.high)),recentLow=Math.min(...k.slice(-12,-2).map(z=>z.low));
- if(bias15==='LONG'&&bias1!=='SHORT'&&x.low<=e[last]+a*.2&&x.close>e[last]&&x.close>recentHigh&&x.close>x.open)
-  return result('LONG','جهت ۱۵دقیقه همسو، پولبک به EMA20 و شکست ساختار خرد صعودی');
- if(bias15==='SHORT'&&bias1!=='LONG'&&x.high>=e[last]-a*.2&&x.close<e[last]&&x.close<recentLow&&x.close<x.open)
-  return result('SHORT','جهت ۱۵دقیقه همسو، پولبک به EMA20 و شکست ساختار خرد نزولی');
+ const bias15=trendBias(k15),bias1=trendBias(k1),cl=k.map(x=>x.close),e=ema(cl,20),x=k[last],recentHigh=Math.max(...k.slice(-12,-2).map(z=>z.high)),recentLow=Math.min(...k.slice(-12,-2).map(z=>z.low));
+ if(bias15==='LONG'&&bias1!=='SHORT'&&x.low<=e[last]+a*.2&&x.close>e[last]&&x.close>recentHigh&&x.close>x.open)return result('LONG','جهت ۱۵دقیقه همسو، پولبک به EMA20 و شکست ساختار خرد صعودی');
+ if(bias15==='SHORT'&&bias1!=='LONG'&&x.high>=e[last]-a*.2&&x.close<e[last]&&x.close<recentLow&&x.close<x.open)return result('SHORT','جهت ۱۵دقیقه همسو، پولبک به EMA20 و شکست ساختار خرد نزولی');
  return result('WAIT','هم‌جهتی تایم‌فریم بالاتر، پولبک و شکست ساختار خرد هم‌زمان دیده نشد')
 }
 function selectedEngineNames(){return [...document.querySelectorAll('.engineToggle:checked')].map(x=>x.value)}
 function refreshEngineControls(){
- const count=selectedEngineNames().length,sel=$('minAgreement'),old=Number(sel.value)||2;
- $('engineSelectionInfo').textContent=count+' موتور فعال';
+ const count=selectedEngineNames().length,sel=$('minAgreement'),old=Number(sel.value)||2;$('engineSelectionInfo').textContent=count+' موتور فعال';
  sel.innerHTML=Array.from({length:Math.max(1,count)},(_,i)=>`<option value="${i+1}">${i+1} موتور</option>`).join('');
  sel.value=String(count===1?1:Math.min(Math.max(2,old),count));
 }
 function aggregate(k5,k15,k1,k4,price){
- const all=[
-  {name:'RTM',...engineRTM(k15)},{name:'ICT',...engineICT(k15)},
-  {name:'LIT',...engineLIT(k15)},{name:'اسکالپ هادلستون',...engineScalp(k5,k15,k1)}
- ];
- const names=selectedEngineNames(),engines=all.filter(x=>names.includes(x.name)),total=engines.length;
- const longs=engines.filter(x=>x.side==='LONG').length,shorts=engines.filter(x=>x.side==='SHORT').length;
- const required=total===1?1:Math.max(2,Math.min(total,Number($('minAgreement').value)||2));
- let side='WAIT',agree=0;
- if(total&&longs>=required&&longs>shorts){side='LONG';agree=longs}
- else if(total&&shorts>=required&&shorts>longs){side='SHORT';agree=shorts}
- const av=atr(k5),entry=price||k5.at(-1).close,dist=Math.max(av*1.5,entry*.002);
- const stop=side==='LONG'?entry-dist:side==='SHORT'?entry+dist:null,risk=side==='WAIT'?0:Math.abs(entry-stop);
+ const all=[{name:'RTM',...engineRTM(k15)},{name:'ICT',...engineICT(k15)},{name:'LIT',...engineLIT(k15)},{name:'اسکالپ هادلستون',...engineScalp(k5,k15,k1)}];
+ const names=selectedEngineNames(),engines=all.filter(x=>names.includes(x.name)),total=engines.length,longs=engines.filter(x=>x.side==='LONG').length,shorts=engines.filter(x=>x.side==='SHORT').length;
+ const required=total===1?1:Math.max(2,Math.min(total,Number($('minAgreement').value)||2));let side='WAIT',agree=0;
+ if(total&&longs>=required&&longs>shorts){side='LONG';agree=longs}else if(total&&shorts>=required&&shorts>longs){side='SHORT';agree=shorts}
+ const av=atr(k5),entry=price||k5.at(-1).close,dist=Math.max(av*1.5,entry*.002),stop=side==='LONG'?entry-dist:side==='SHORT'?entry+dist:null,risk=side==='WAIT'?0:Math.abs(entry-stop);
  const tp1=side==='LONG'?entry+risk:side==='SHORT'?entry-risk:null,tp2=side==='LONG'?entry+2*risk:side==='SHORT'?entry-2*risk:null,tp3=side==='LONG'?entry+3*risk:side==='SHORT'?entry-3*risk:null;
- const agreeNames=engines.filter(x=>x.side===side&&side!=='WAIT').map(x=>x.name);
- const conflicts=engines.filter(x=>x.side!=='WAIT'&&x.side!==side).length;
+ const agreeNames=engines.filter(x=>x.side===side&&side!=='WAIT').map(x=>x.name),conflicts=engines.filter(x=>x.side!=='WAIT'&&x.side!==side).length;
  return{side,agree,total,required,engines,agreeNames,conflicts,entry,stop,tp1,tp2,tp3,price,higherBias:trendBias(k4),midBias:trendBias(k1),confidence:side==='WAIT'||!total?0:Math.round(agree/total*100-conflicts*8)}
 }
-function signalRow(s){
- const cls=s.side==='LONG'?'long':s.side==='SHORT'?'short':'wait';
- return `<tr><td>${esc(s.symbol)}</td><td class="${cls}">${s.side}</td><td>${s.agree}/${s.total}</td><td>${esc(s.agreeNames.join(' + ')||'—')}</td><td>${fmt(s.price)}</td><td>${fmt(s.entry)}</td><td>${fmt(s.stop)}</td><td>${fmt(s.tp1)}</td><td>${fmt(s.tp2)}</td><td>${fmt(s.tp3)}</td><td><button onclick="showDetails('${esc(s.symbol)}')">جزئیات</button></td></tr>`
+function signalRow(s){const cls=s.side==='LONG'?'long':s.side==='SHORT'?'short':'wait';return `<tr><td>${esc(s.symbol)}</td><td class="${cls}">${s.side}</td><td>${s.agree}/${s.total}</td><td>${esc(s.agreeNames.join(' + ')||'—')}</td><td>${fmt(s.price)}</td><td>${fmt(s.entry)}</td><td>${fmt(s.stop)}</td><td>${fmt(s.tp1)}</td><td>${fmt(s.tp2)}</td><td>${fmt(s.tp3)}</td><td><button onclick="showDetails('${esc(s.symbol)}')">جزئیات</button></td></tr>`}
+function renderScanErrors(){
+ const errors=state.scanErrors||[];
+ const html=errors.length?`<div class="errorbox">تعداد نمادهای ناموفق: ${errors.length}<br>${errors.slice(0,30).map(e=>`<b>${esc(e.symbol)}</b>: ${esc(e.error)}`).join('<br>')}</div>`:'هیچ خطای دریافت کندلی ثبت نشد.';
+ $('scanErrors').innerHTML=html;$('scanErrorReport').innerHTML=html;
 }
 async function scanMarket(){
- if(state.busy)return;state.busy=true;$('scanBtn').disabled=$('scanBtn2').disabled=true;$('progress').textContent='دریافت قراردادها و قیمت‌ها…';
+ if(state.busy)return;state.busy=true;$('scanBtn').disabled=$('scanBtn2').disabled=true;$('progress').textContent='در حال بررسی اتصال…';$('scanErrors').innerHTML='';state.scanErrors=[];state.dataQuality=[];
  try{
-  if(!state.contracts.length||!state.tickers.length)await testConnection();
-  if(!state.contracts.length)throw Error('فهرست قراردادها دریافت نشد');
+  const connected=await testConnection();
+  if(!connected)throw Error('اتصال برقرار نشد؛ اسکن متوقف شد. ابتدا Worker و VPN/اتصال اینترنت را بررسی کنید.');
+  if(!state.contracts.length||!state.tickers.length)throw Error('قرارداد یا تیکر معتبر دریافت نشد');
   if(!selectedEngineNames().length)throw Error('حداقل یک موتور را انتخاب کنید');
-  state.dataQuality=[];
   const universe=state.contracts.filter(isUsdt).map(c=>{const symbol=symbolOf(c),t=state.tickerMap.get(symbol);return t?{symbol,last:t.last,vol:t.vol}:null}).filter(Boolean).sort((a,b)=>b.vol-a.vol);
+  if(!universe.length)throw Error('هیچ نماد مشترکی بین قراردادها و تیکرها وجود ندارد');
   const limit=Math.max(3,Math.min(30,parseInt($('scanLimit').value)||15)),picks=universe.slice(0,limit),out=[];
+  let attempted=0,success=0,failed=0;
   for(let i=0;i<picks.length;i++){
-   const t=picks[i];$('progress').textContent=`در حال تحلیل ${i+1}/${picks.length}: ${t.symbol}`;
+   const t=picks[i];attempted++;
+   $('progress').textContent=`تلاش ${attempted}/${picks.length} | موفق: ${success} | ناموفق: ${failed} | نماد: ${t.symbol}`;
    try{
-    const [k4,k1,k15,k5]=await Promise.all([candles(t.symbol,'Hour4',180),candles(t.symbol,'Min60',180),candles(t.symbol,'Min15',180),candles(t.symbol,'Min5',180)]);
-    const a=aggregate(k5,k15,k1,k4,t.last);out.push({...a,symbol:t.symbol,candleTime:k5.at(-1).time,candles:{k4,k1,k15,k5}});
-   }catch(e){console.warn(t.symbol,e.message)}
+    const names=['Hour4','Min60','Min15','Min5'];
+    const settled=await Promise.allSettled(names.map(tf=>candles(t.symbol,tf,180)));
+    const bad=settled.map((r,j)=>r.status==='rejected'?names[j]+': '+r.reason.message:null).filter(Boolean);
+    if(bad.length)throw Error(bad.join(' | '));
+    const [k4,k1,k15,k5]=settled.map(r=>r.value);
+    const a=aggregate(k5,k15,k1,k4,t.last);out.push({...a,symbol:t.symbol,candleTime:k5.at(-1).time,candles:{k4,k1,k15,k5}});success++;
+   }catch(e){failed++;state.scanErrors.push({symbol:t.symbol,error:e.message||String(e)});console.warn('Scan error',t.symbol,e)}
+   renderQuality();renderScanErrors();
+   $('progress').textContent=`تلاش: ${attempted}/${picks.length} | تحلیل موفق: ${success} | ناموفق: ${failed} | آخرین نماد: ${t.symbol}`;
    await new Promise(r=>setTimeout(r,120));
   }
   state.signals=out.sort((a,b)=>(b.agree-a.agree)||(b.confidence-a.confidence));
   const confirmed=state.signals.filter(x=>x.side!=='WAIT');
-  $('scanRows').innerHTML=state.signals.length?state.signals.map(signalRow).join(''):'<tr><td colspan="11">داده کافی برای تحلیل دریافت نشد.</td></tr>';
-  $('dashRows').innerHTML=confirmed.length?confirmed.slice(0,10).map(s=>`<tr><td>${esc(s.symbol)}</td><td class="${s.side==='LONG'?'long':'short'}">${s.side}</td><td>${s.agree}/${s.total}</td><td>${esc(s.agreeNames.join(' + '))}</td><td>${fmt(s.entry)}</td><td>${fmt(s.stop)}</td><td>${fmt(s.tp1)}</td><td>${fmt(s.tp2)}</td><td>${fmt(s.tp3)}</td></tr>`).join(''):'<tr><td colspan="9">سیگنال تأییدشده‌ای پیدا نشد.</td></tr>';
-  $('signalCount').textContent=confirmed.length;$('lastScan').textContent=new Date().toLocaleTimeString('fa-IR');$('progress').textContent=`قراردادهای معتبر: ${universe.length} | بررسی‌شده: ${out.length} | سیگنال‌های تأییدشده: ${confirmed.length} | موتورهای فعال: ${selectedEngineNames().join('، ')||'هیچ‌کدام'} | حداقل توافق: ${$('minAgreement').value}`;
-  if(state.chart&&state.selected)showDetails(state.selected);
- }catch(e){$('progress').textContent='خطا: '+e.message}
+  $('scanRows').innerHTML=state.signals.length?state.signals.map(signalRow).join(''):'<tr><td colspan="11">هیچ نمادی با چهار تایم‌فریم معتبر برای تحلیل باقی نماند؛ جزئیات خطاها در همین صفحه و داشبورد آمده است.</td></tr>';
+  $('dashRows').innerHTML=confirmed.length?confirmed.slice(0,10).map(s=>`<tr><td>${esc(s.symbol)}</td><td class="${s.side==='LONG'?'long':'short'}">${s.side}</td><td>${s.agree}/${s.total}</td><td>${esc(s.agreeNames.join(' + '))}</td><td>${fmt(s.entry)}</td><td>${fmt(s.stop)}</td><td>${fmt(s.tp1)}</td><td>${fmt(s.tp2)}</td><td>${fmt(s.tp3)}</td></tr>`).join(''):'<tr><td colspan="9">سیگنال تأییدشده‌ای پیدا نشد؛ ممکن است همه نتایج WAIT باشند.</td></tr>';
+  $('signalCount').textContent=confirmed.length;$('lastScan').textContent=new Date().toLocaleTimeString('fa-IR');
+  $('progress').textContent=`قراردادهای منطبق: ${universe.length} | تلاش: ${attempted} | تحلیل موفق: ${success} | ناموفق: ${failed} | سیگنال تأییدشده: ${confirmed.length} | موتورهای فعال: ${selectedEngineNames().join('، ')} | حداقل توافق: ${$('minAgreement').value}`;
+  renderScanErrors();if(state.chart&&state.selected)showDetailsWithoutNavigation(state.signals.find(x=>x.symbol===state.selected)||{symbol:state.selected,side:'WAIT',agree:0,total:selectedEngineNames().length,agreeNames:[],engines:[],entry:null,stop:null,tp1:null,tp2:null,tp3:null});
+ }catch(e){$('progress').textContent='خطا: '+e.message;$('scanRows').innerHTML=`<tr><td colspan="11">${esc(e.message)}</td></tr>`;state.scanErrors.push({symbol:'اتصال / اسکن',error:e.message});renderScanErrors()}
  finally{state.busy=false;$('scanBtn').disabled=$('scanBtn2').disabled=false}
 }
 function showDetails(symbol){
- const s=state.signals.find(x=>x.symbol===symbol);if(!s)return;
- state.selected=symbol;$('chartSymbol').value=symbol;
+ const s=state.signals.find(x=>x.symbol===symbol);if(!s)return;state.selected=symbol;$('chartSymbol').value=symbol;
  $('signalSummary').innerHTML=`<div class="kv"><div>نماد / جهت<b>${esc(s.symbol)} / ${s.side}</b></div><div>توافق موتور<b>${s.agree}/${s.total}</b></div><div>موتورهای موافق<b>${esc(s.agreeNames.join(' + ')||'هیچ‌کدام')}</b></div><div>ورود<b>${fmt(s.entry)}</b></div><div>حدضرر<b>${fmt(s.stop)}</b></div><div>اهداف<b>${fmt(s.tp1)} | ${fmt(s.tp2)} | ${fmt(s.tp3)}</b></div></div><p class="muted small">روند ۴ساعته: ${s.higherBias} | روند ۱ساعته: ${s.midBias} | موتورهای مخالف: ${s.conflicts} | اطمینان الگوریتمی: ${s.confidence}%</p>`;
  $('engineDetails').innerHTML=s.engines.map(e=>`<div class="engine"><h4>${esc(e.name)} — <span class="${e.side==='LONG'?'long':e.side==='SHORT'?'short':'wait'}">${e.side}</span></h4><div>${esc(e.reason)}</div></div>`).join('');
- document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.page==='chart'));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='chart'));
- loadChart();
+ document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.page==='chart'));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='chart'));loadChart();
 }
 window.showDetails=showDetails;
 function initChart(){
@@ -341,13 +288,13 @@ async function loadChart(){
  try{
   if(!state.chart)initChart();const sym=$('chartSymbol').value,tf=$('chartTf').value;if(!sym)return;
   const k=await candles(sym,tf,220);state.candleSeries.setData(k.map(x=>({time:x.time,open:x.open,high:x.high,low:x.low,close:x.close})));state.chart.timeScale().fitContent();
-  if(!state.selected)state.selected=sym;
-  const s=state.signals.find(x=>x.symbol===sym);if(s)showDetailsWithoutNavigation(s);
+  if(!state.selected)state.selected=sym;const s=state.signals.find(x=>x.symbol===sym);
+  if(s)showDetailsWithoutNavigation(s);else{$('signalSummary').textContent='نمودار بارگذاری شد؛ برای این نماد هنوز تحلیل اسکن وجود ندارد. برای دریافت تحلیل، از صفحه اسکنر اسکن بازار را اجرا کنید.';$('engineDetails').innerHTML='<div class="muted">هنوز نتیجه موتورهای این نماد تولید نشده است.</div>'}
  }catch(e){$('signalSummary').textContent='خطا در نمودار: '+e.message}
 }
 function showDetailsWithoutNavigation(s){
  $('signalSummary').innerHTML=`<b>${esc(s.symbol)} — ${s.side} — ${s.agree}/${s.total}</b><p>ورود: ${fmt(s.entry)} | حدضرر: ${fmt(s.stop)} | TP1: ${fmt(s.tp1)} | TP2: ${fmt(s.tp2)} | TP3: ${fmt(s.tp3)}</p>`;
- $('engineDetails').innerHTML=s.engines.map(e=>`<div class="engine"><h4>${esc(e.name)} — <span class="${e.side==='LONG'?'long':e.side==='SHORT'?'short':'wait'}">${e.side}</span></h4>${esc(e.reason)}</div>`).join('')
+ $('engineDetails').innerHTML=(s.engines||[]).map(e=>`<div class="engine"><h4>${esc(e.name)} — <span class="${e.side==='LONG'?'long':e.side==='SHORT'?'short':'wait'}">${e.side}</span></h4>${esc(e.reason)}</div>`).join('')||'<div class="muted">جزئیات موتور در دسترس نیست.</div>'
 }
 function calcRisk(){
  const capital=n($('capital').value),risk=n($('riskUsd').value),maxPct=Math.min(30,n($('maxRisk').value)||30),lev=n($('leverage').value),entry=n($('entryPrice').value),stop=n($('stopPrice').value),fee=(n($('feePct').value)||0)/100,marginPct=Math.min(100,n($('marginPct').value)||80)/100;
@@ -361,15 +308,13 @@ function toggleAuto(){
 }
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===b.dataset.page));if(b.dataset.page==='chart'&&!state.chart)setTimeout(initChart,50)});
 $('testBtn').onclick=testConnection;$('scanBtn').onclick=scanMarket;$('scanBtn2').onclick=toggleAuto;$('loadChart').onclick=loadChart;$('calcRisk').onclick=calcRisk;
-$('chartSymbolSearch').addEventListener('input',filterChartSymbols);
-$('chartSymbol').addEventListener('change',()=>{state.selected=$('chartSymbol').value;});
+$('chartSymbolSearch').addEventListener('input',filterChartSymbols);$('chartSymbol').addEventListener('change',()=>{state.selected=$('chartSymbol').value});
 $('saveSettings').onclick=()=>{$('scanLimit').value=$('setLimit').value;$('minAgreement').value=$('setAgreement').value;refreshEngineControls();alert('تنظیمات اعمال شد.')};
 $('setLimit').value=$('scanLimit').value;$('setAgreement').value=$('minAgreement').value;
 document.querySelectorAll('.engineToggle').forEach(x=>x.addEventListener('change',refreshEngineControls));
 $('selectAllEngines').onclick=()=>{document.querySelectorAll('.engineToggle').forEach(x=>x.checked=true);refreshEngineControls()};
 $('clearEngines').onclick=()=>{document.querySelectorAll('.engineToggle').forEach(x=>x.checked=false);refreshEngineControls()};
-refreshEngineControls();
-testConnection();
+refreshEngineControls();testConnection();
 </script>
 </body>
 </html>
