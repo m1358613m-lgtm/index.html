@@ -68,7 +68,11 @@ input,select{width:100%;background:#0b0f16;color:var(--txt);border:1px solid var
 </section>
 <section id="chart" class="page">
  <div class="row">
-  <div class="field"><label>نماد</label><select id="chartSymbol"></select></div>
+  <div class="field">
+   <label for="chartSymbolSearch">جست‌وجوی نماد (مثلاً BTC یا HYPE)</label>
+   <input id="chartSymbolSearch" type="search" placeholder="نام نماد را تایپ کنید..." autocomplete="off" inputmode="search">
+  </div>
+  <div class="field"><label for="chartSymbol">نماد</label><select id="chartSymbol"></select></div>
   <div class="field"><label>تایم‌فریم نمودار</label><select id="chartTf"><option value="Min5">۵ دقیقه</option><option value="Min15">۱۵ دقیقه</option><option value="Min60">۱ ساعت</option><option value="Hour4">۴ ساعت</option><option value="Day1">روزانه</option></select></div>
   <button class="primary" id="loadChart">بارگذاری تحلیل</button>
  </div>
@@ -103,7 +107,7 @@ input,select{width:100%;background:#0b0f16;color:var(--txt);border:1px solid var
 const WORKER_URL='https://shakil.m1358613m.workers.dev/';
 const API='https://contract.mexc.com/api/v1/contract';
 const $=id=>document.getElementById(id);
-const state={contracts:[],tickers:[],tickerMap:new Map(),signals:[],busy:false,autoTimer:null,chart:null,candleSeries:null,selected:null};
+const state={contracts:[],tickers:[],tickerMap:new Map(),signals:[],busy:false,autoTimer:null,chart:null,candleSeries:null,selected:null,allChartSymbols:[]};
 const n=v=>{const x=Number(v);return Number.isFinite(x)?x:NaN};
 const fmt=(v,d=7)=>Number.isFinite(Number(v))?Number(v).toLocaleString('en-US',{maximumFractionDigits:d}):'—';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -126,8 +130,18 @@ async function testConnection(){
  catch(e){setStatus(false,'خطای اتصال: '+e.message);return false}
 }
 function fillSymbols(){
- const syms=[...new Set(state.contracts.map(symbolOf).filter(s=>s.endsWith('_USDT')&&state.tickerMap.has(s)))].sort();
- $('chartSymbol').innerHTML=syms.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('');
+ state.allChartSymbols=[...new Set(state.contracts.map(symbolOf).filter(s=>s.endsWith('_USDT')&&state.tickerMap.has(s)))].sort();
+ filterChartSymbols();
+}
+function filterChartSymbols(){
+ const select=$('chartSymbol');
+ const query=String($('chartSymbolSearch')?.value||'').trim().toUpperCase();
+ const previous=select.value;
+ const matches=state.allChartSymbols.filter(s=>s.includes(query));
+ select.innerHTML=matches.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('');
+ if(matches.includes(previous)) select.value=previous;
+ else if(matches.length) select.value=matches[0];
+ else select.innerHTML='<option value="">نمادی پیدا نشد</option>';
 }
 function normKlines(j){
  let d=payload(j);
@@ -313,6 +327,7 @@ function toggleAuto(){
 }
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===b.dataset.page));if(b.dataset.page==='chart'&&!state.chart)setTimeout(initChart,50)});
 $('testBtn').onclick=testConnection;$('scanBtn').onclick=scanMarket;$('scanBtn2').onclick=toggleAuto;$('loadChart').onclick=loadChart;$('calcRisk').onclick=calcRisk;
+$('chartSymbolSearch').addEventListener('input',filterChartSymbols);
 $('saveSettings').onclick=()=>{$('scanLimit').value=$('setLimit').value;$('minAgreement').value=$('setAgreement').value;refreshEngineControls();alert('تنظیمات اعمال شد.')};
 $('setLimit').value=$('scanLimit').value;$('setAgreement').value=$('minAgreement').value;
 document.querySelectorAll('.engineToggle').forEach(x=>x.addEventListener('change',refreshEngineControls));
