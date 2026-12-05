@@ -44,6 +44,7 @@ input,select{width:100%;background:#0b0f16;color:var(--txt);border:1px solid var
   <div class="card"><span class="muted">سیگنال‌های تأییدشده</span><div class="metric" id="signalCount">0</div></div>
  </div>
  <div class="row"><button class="primary" id="testBtn">آزمایش اتصال</button><button id="scanBtn">اسکن بازار</button></div>
+ <div class="card"><h3>کنترل کیفیت داده‌های بازار</h3><div id="qualitySummary" class="muted small">پس از دریافت کندل‌ها، تازگی و تعداد داده‌ها اینجا نمایش داده می‌شود.</div><div class="tablewrap"><table style="min-width:650px"><thead><tr><th>نماد</th><th>تایم‌فریم</th><th>تعداد کندل خام</th><th>کندل بسته</th><th>آخرین کندل بسته</th><th>سن داده</th><th>وضعیت</th></tr></thead><tbody id="qualityRows"><tr><td colspan="7">هنوز داده‌ای بررسی نشده است.</td></tr></tbody></table></div></div>
  <div class="card"><h3>بهترین سیگنال‌های اسکن اخیر</h3><div class="tablewrap"><table><thead><tr><th>نماد</th><th>جهت</th><th>توافق</th><th>موتورهای موافق</th><th>ورود</th><th>حدضرر</th><th>TP1</th><th>TP2</th><th>TP3</th></tr></thead><tbody id="dashRows"><tr><td colspan="9">هنوز اسکن انجام نشده است.</td></tr></tbody></table></div></div>
  <p class="muted small" id="serviceInfo">برای شروع، آزمایش اتصال را اجرا کنید.</p>
 </section>
@@ -107,7 +108,7 @@ input,select{width:100%;background:#0b0f16;color:var(--txt);border:1px solid var
 const WORKER_URL='https://shakil.m1358613m.workers.dev/';
 const API='https://contract.mexc.com/api/v1/contract';
 const $=id=>document.getElementById(id);
-const state={contracts:[],tickers:[],tickerMap:new Map(),signals:[],busy:false,autoTimer:null,chart:null,candleSeries:null,selected:null,allChartSymbols:[]};
+const state={contracts:[],tickers:[],tickerMap:new Map(),signals:[],busy:false,autoTimer:null,chart:null,candleSeries:null,selected:null,allChartSymbols:[],dataQuality:[],tickerQuality:{raw:0,valid:0,unique:0,matched:0,unmatched:0}};
 const n=v=>{const x=Number(v);return Number.isFinite(x)?x:NaN};
 const fmt=(v,d=7)=>Number.isFinite(Number(v))?Number(v).toLocaleString('en-US',{maximumFractionDigits:d}):'—';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -123,10 +124,20 @@ function list(j){const d=payload(j);return Array.isArray(d)?d:(Array.isArray(d?.
 function symbolOf(x){return String(x.symbol||x.contractName||'').replace(/[-/]/g,'_').toUpperCase()}
 function isUsdt(x){const s=symbolOf(x);return s.endsWith('_USDT')||String(x.quoteCoin||x.quoteCurrency||'').toUpperCase()==='USDT'}
 function parseTickers(j){
- return list(j).map(x=>({symbol:symbolOf(x),last:n(x.lastPrice??x.last??x.fairPrice??x.indexPrice),vol:n(x.amount24??x.volume24??x.vol24??x.volume??0)})).filter(x=>x.symbol&&x.last>0)
+ const raw=list(j);
+ const parsed=raw.map(x=>({symbol:symbolOf(x),last:n(x.lastPrice??x.last??x.fairPrice??x.indexPrice),vol:n(x.amount24??x.volume24??x.vol24??x.volume??0)}));
+ const valid=parsed.filter(x=>x.symbol&&x.last>0);
+ const unique=new Map(valid.map(x=>[x.symbol,x]));
+ state.tickerQuality={raw:raw.length,valid:valid.length,unique:unique.size,matched:0,unmatched:0};
+ return [...unique.values()];
 }
 async function testConnection(){
- try{const [c,t]=await Promise.all([api('/detail'),api('/ticker')]);state.contracts=list(c).filter(isUsdt);state.tickers=parseTickers(t);state.tickerMap=new Map(state.tickers.map(x=>[x.symbol,x]));$('contractCount').textContent=state.contracts.length;$('tickerCount').textContent=state.tickers.length;setStatus(true,'اتصال Worker و دریافت بازار برقرار است');fillSymbols();return true}
+ try{const [c,t]=await Promise.all([api('/detail'),api('/ticker')]);state.contracts=list(c).filter(isUsdt);state.tickers=parseTickers(t);state.tickerMap=new Map(state.tickers.map(x=>[x.symbol,x]));
+ const contractSymbols=new Set(state.contracts.map(symbolOf));
+ state.tickerQuality.matched=state.tickers.filter(x=>contractSymbols.has(x.symbol)).length;
+ state.tickerQuality.unmatched=state.tickers.filter(x=>!contractSymbols.has(x.symbol)).length;
+ $('contractCount').textContent=state.contracts.length;$('tickerCount').textContent=state.tickers.length;
+ renderQuality();setStatus(true,'اتصال Worker و دریافت بازار برقرار است');fillSymbols();return true}
  catch(e){setStatus(false,'خطای اتصال: '+e.message);return false}
 }
 function fillSymbols(){
@@ -169,9 +180,31 @@ const intervalSeconds={Min5:300,Min15:900,Min60:3600,Hour4:14400,Day1:86400};
 async function candles(symbol,interval,count=220){
  const now=Math.floor(Date.now()/1000),sec=intervalSeconds[interval]||300;
  const j=await api('/kline/'+encodeURIComponent(symbol),{interval,start:now-sec*count,end:now});
- const k=normKlines(j).filter(x=>x.time+sec<=now-2);
+ const raw=normKlines(j),closed=raw.filter(x=>x.time+sec<=now-2),k=closed.slice(-count);
+ const last=k.at(-1),age=last?Math.max(0,now-(last.time+sec)):null;
+ const staleLimit=sec*2;
+ const q={symbol,interval,rawCount:raw.length,closedCount:closed.length,lastTime:last?.time??null,ageSeconds:age,stale:!last||age>staleLimit,error:null};
+ state.dataQuality=state.dataQuality.filter(x=>!(x.symbol===symbol&&x.interval===interval));
+ state.dataQuality.push(q);renderQuality();
  if(k.length<55)throw Error(symbol+' '+interval+' کندل بسته کافی ندارد ('+k.length+')');
- return k.slice(-count)
+ return k
+}
+function ageText(seconds){
+ if(seconds==null)return '—';
+ if(seconds<60)return Math.round(seconds)+' ثانیه';
+ if(seconds<3600)return Math.floor(seconds/60)+' دقیقه';
+ if(seconds<86400)return Math.floor(seconds/3600)+' ساعت';
+ return Math.floor(seconds/86400)+' روز';
+}
+function renderQuality(){
+ const tq=state.tickerQuality||{};
+ if($('qualitySummary'))$('qualitySummary').innerHTML=`تیکر خام: ${tq.raw||0} | معتبر: ${tq.valid||0} | یکتا: ${tq.unique||0} | منطبق با قرارداد: ${tq.matched||0} | خارج از فهرست قرارداد: ${tq.unmatched||0}<br>حد تازگی: حداکثر دو بازه کندل؛ این معیار یک هشدار عملیاتی است، نه تضمین صحت بازار.`;
+ const rows=(state.dataQuality||[]).slice(-80);
+ if($('qualityRows'))$('qualityRows').innerHTML=rows.length?rows.map(q=>{
+  const time=q.lastTime?new Date(q.lastTime*1000).toLocaleString('fa-IR'):'—';
+  const ok=!q.stale&&q.closedCount>=55;
+  return `<tr><td>${esc(q.symbol)}</td><td>${esc(q.interval)}</td><td>${q.rawCount}</td><td>${q.closedCount}</td><td>${time}</td><td>${ageText(q.ageSeconds)}</td><td class="${ok?'long':'wait'}">${ok?'تازه':'قدیمی/ناقص'}</td></tr>`
+ }).join(''):'<tr><td colspan="7">هنوز داده‌ای بررسی نشده است.</td></tr>';
 }
 function atr(k,p=14){if(k.length<p+1)return 0;let a=[];for(let i=1;i<k.length;i++)a.push(Math.max(k[i].high-k[i].low,Math.abs(k[i].high-k[i-1].close),Math.abs(k[i].low-k[i-1].close)));return a.slice(-p).reduce((s,x)=>s+x,0)/Math.min(p,a.length)}
 function ema(values,p){let out=[],m=2/(p+1),v=null;for(const x of values){v=v==null?x:x*m+v*(1-m);out.push(v)}return out}
@@ -269,6 +302,7 @@ async function scanMarket(){
   if(!state.contracts.length||!state.tickers.length)await testConnection();
   if(!state.contracts.length)throw Error('فهرست قراردادها دریافت نشد');
   if(!selectedEngineNames().length)throw Error('حداقل یک موتور را انتخاب کنید');
+  state.dataQuality=[];
   const universe=state.contracts.filter(isUsdt).map(c=>{const symbol=symbolOf(c),t=state.tickerMap.get(symbol);return t?{symbol,last:t.last,vol:t.vol}:null}).filter(Boolean).sort((a,b)=>b.vol-a.vol);
   const limit=Math.max(3,Math.min(30,parseInt($('scanLimit').value)||15)),picks=universe.slice(0,limit),out=[];
   for(let i=0;i<picks.length;i++){
@@ -328,6 +362,7 @@ function toggleAuto(){
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===b.dataset.page));if(b.dataset.page==='chart'&&!state.chart)setTimeout(initChart,50)});
 $('testBtn').onclick=testConnection;$('scanBtn').onclick=scanMarket;$('scanBtn2').onclick=toggleAuto;$('loadChart').onclick=loadChart;$('calcRisk').onclick=calcRisk;
 $('chartSymbolSearch').addEventListener('input',filterChartSymbols);
+$('chartSymbol').addEventListener('change',()=>{state.selected=$('chartSymbol').value;});
 $('saveSettings').onclick=()=>{$('scanLimit').value=$('setLimit').value;$('minAgreement').value=$('setAgreement').value;refreshEngineControls();alert('تنظیمات اعمال شد.')};
 $('setLimit').value=$('scanLimit').value;$('setAgreement').value=$('minAgreement').value;
 document.querySelectorAll('.engineToggle').forEach(x=>x.addEventListener('change',refreshEngineControls));
