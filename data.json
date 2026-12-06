@@ -1,131 +1,131 @@
 {
-  "updated": "2026-12-06T03:00:01.185241Z",
+  "updated": "2026-12-06T04:06:38.084136Z",
   "rows": [
     {
       "symbol": "BTC_USDT",
-      "last": 43717.8,
-      "vol24M": 4917.71,
+      "last": 44240.4,
+      "vol24M": 4636.03,
       "spread": 0.0,
-      "atr": 0.73
+      "atr": 0.78
     },
     {
       "symbol": "ETH_USDT",
-      "last": 1369.81,
-      "vol24M": 1164.02,
+      "last": 1394.74,
+      "vol24M": 1114.01,
       "spread": 0.001,
-      "atr": 0.72
+      "atr": 0.88
     },
     {
       "symbol": "ZEC_USDT",
-      "last": 812.75,
-      "vol24M": 977.89,
-      "spread": 0.001,
-      "atr": 1.46
+      "last": 828.28,
+      "vol24M": 925.02,
+      "spread": 0.002,
+      "atr": 1.44
     },
     {
       "symbol": "SOL_USDT",
-      "last": 59.07,
-      "vol24M": 539.56,
+      "last": 59.12,
+      "vol24M": 505.15,
       "spread": 0.017,
-      "atr": 0.9
-    },
-    {
-      "symbol": "SKHYNIXSTOCK_USDT",
-      "last": 955.06,
-      "vol24M": 142.66,
-      "spread": 0.001,
-      "atr": 0.38
+      "atr": 0.95
     },
     {
       "symbol": "XRP_USDT",
-      "last": 0.741,
-      "vol24M": 133.47,
+      "last": 0.7444,
+      "vol24M": 127.54,
       "spread": 0.013,
-      "atr": 0.66
+      "atr": 0.67
+    },
+    {
+      "symbol": "SKHYNIXSTOCK_USDT",
+      "last": 957.65,
+      "vol24M": 126.09,
+      "spread": 0.001,
+      "atr": 0.4
     },
     {
       "symbol": "MUSTOCK_USDT",
-      "last": 727.69,
-      "vol24M": 83.1,
+      "last": 729.39,
+      "vol24M": 79.59,
       "spread": 0.001,
-      "atr": 0.34
+      "atr": 0.35
     },
     {
       "symbol": "EVAA_USDT",
-      "last": 0.4293,
-      "vol24M": 76.76,
-      "spread": 0.023,
-      "atr": 9.83
-    },
-    {
-      "symbol": "SOXL_USDT",
-      "last": 37.83,
-      "vol24M": 52.57,
-      "spread": 0.026,
-      "atr": 0.72
+      "last": 0.4083,
+      "vol24M": 69.08,
+      "spread": 0.024,
+      "atr": 10.76
     },
     {
       "symbol": "STRK_USDT",
-      "last": 0.06421,
-      "vol24M": 52.44,
-      "spread": 0.031,
-      "atr": 6.74
+      "last": 0.05924,
+      "vol24M": 54.3,
+      "spread": 0.034,
+      "atr": 7.32
     },
     {
-      "symbol": "HYPE_USDT",
-      "last": 60.332,
-      "vol24M": 43.29,
-      "spread": 0.002,
-      "atr": 0.9
+      "symbol": "SOXL_USDT",
+      "last": 37.99,
+      "vol24M": 51.86,
+      "spread": 0.026,
+      "atr": 0.71
     },
     {
       "symbol": "SKHYSTOCK_USDT",
-      "last": 131.88,
-      "vol24M": 42.66,
+      "last": 132.05,
+      "vol24M": 40.31,
       "spread": 0.008,
-      "atr": 0.34
+      "atr": 0.37
+    },
+    {
+      "symbol": "HYPE_USDT",
+      "last": 61.065,
+      "vol24M": 40.23,
+      "spread": 0.002,
+      "atr": 1.01
     },
     {
       "symbol": "NVIDIA_USDT",
-      "last": 134.39,
-      "vol24M": 35.83,
+      "last": 134.67,
+      "vol24M": 32.55,
       "spread": 0.007,
-      "atr": 0.27
+      "atr": 0.25
     },
     {
       "symbol": "NEAR_USDT",
-      "last": 2.801,
-      "vol24M": 34.37,
-      "spread": 0.036,
-      "atr": 1.05
+      "last": 2.819,
+      "vol24M": 31.83,
+      "spread": 0.035,
+      "atr": 1.12
     },
     {
       "symbol": "SUI_USDT",
-      "last": 0.5653,
-      "vol24M": 32.58,
+      "last": 0.5674,
+      "vol24M": 30.79,
       "spread": 0.018,
-      "atr": 0.82
+      "atr": 0.84
     },
     {
       "symbol": "CRCLSTOCK_USDT",
-      "last": 43.55,
-      "vol24M": 32.41,
+      "last": 44.14,
+      "vol24M": 29.1,
       "spread": 0.023,
-      "atr": 0.62
+      "atr": 0.71
     },
     {
       "symbol": "SOXS_USDT",
-      "last": 47.09,
-      "vol24M": 31.23,
+      "last": 46.85,
+      "vol24M": 27.32,
       "spread": 0.021,
       "atr": 0.71
     },
     {
-      "symbol": "ANTHROPIC_USDT",
-      "last": 126.29,
-      "vol24M": 29.1,
-      "spread": 0.008,
-      "atr": 0.59
+      "symbol": "TAO_USDT",
+      "last": 147.28,
+      "vol24M": 27.16,
+      "spread": 0.02,
+      "atr": 0.78
     }
   ]
 }
