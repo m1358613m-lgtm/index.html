@@ -1,75 +1,75 @@
 {
-  "updated": "2026-12-19T10:43:31.020265Z",
+  "updated": "2026-12-19T11:11:29.144797Z",
   "rows": [
     {
       "symbol": "BTC_USDT",
-      "last": 47017.5,
-      "vol24M": 3722.75,
+      "last": 47175.8,
+      "vol24M": 3630.26,
       "spread": 0.0,
-      "atr": 0.38
+      "atr": 0.36
     },
     {
       "symbol": "ETH_USDT",
-      "last": 1564.86,
-      "vol24M": 1143.84,
+      "last": 1568.57,
+      "vol24M": 1119.82,
       "spread": 0.001,
       "atr": 0.5
     },
     {
       "symbol": "ZEC_USDT",
-      "last": 677.13,
-      "vol24M": 640.3,
+      "last": 677.26,
+      "vol24M": 624.78,
       "spread": 0.001,
-      "atr": 0.54
+      "atr": 0.53
     },
     {
       "symbol": "SOL_USDT",
-      "last": 60.01,
-      "vol24M": 509.12,
+      "last": 59.95,
+      "vol24M": 497.26,
       "spread": 0.017,
-      "atr": 0.45
+      "atr": 0.43
     },
     {
       "symbol": "SOXL_USDT",
-      "last": 44.96,
-      "vol24M": 505.13,
+      "last": 45.04,
+      "vol24M": 490.07,
       "spread": 0.022,
-      "atr": 0.22
+      "atr": 0.21
     },
     {
       "symbol": "ANTHROPIC_USDT",
-      "last": 153.81,
-      "vol24M": 123.94,
+      "last": 153.62,
+      "vol24M": 116.52,
       "spread": 0.007,
       "atr": 0.23
     },
     {
       "symbol": "XRP_USDT",
-      "last": 0.7967,
-      "vol24M": 91.84,
+      "last": 0.7985,
+      "vol24M": 88.22,
       "spread": 0.013,
-      "atr": 0.43
+      "atr": 0.4
     },
     {
       "symbol": "SOXS_USDT",
-      "last": 32.75,
-      "vol24M": 53.12,
+      "last": 32.69,
+      "vol24M": 52.14,
       "spread": 0.031,
-      "atr": 0.23
+      "atr": 0.22
     },
     {
       "symbol": "PEPE_USDT",
-      "last": 4.2441e-06,
-      "vol24M": 47.39,
-      "spread": 0.007,
-      "atr": 1.01
+      "last": 4.2011e-06,
+      "vol24M": 45.89,
+      "spread": 0.01,
+      "atr": 0.98
     },
     {
-      "symbol": "HYPE_USDT",
-      "last": 66.343,
-      "vol24M": 39.06,
-      "spread": 0.002,
-      "atr": 0.43
+      "symbol": "WLD_USDT",
+      "last": 0.2567,
+      "vol24M": 38.62,
+      "spread": 0.039,
+      "atr": 1.41
     }
   ]
 }
