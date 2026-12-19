@@ -1,75 +1,75 @@
 {
-  "updated": "2026-12-19T11:41:08.614516Z",
+  "updated": "2026-12-19T12:11:30.695228Z",
   "rows": [
     {
       "symbol": "BTC_USDT",
-      "last": 47219.1,
-      "vol24M": 3687.22,
+      "last": 47143.2,
+      "vol24M": 3643.58,
       "spread": 0.0,
-      "atr": 0.33
+      "atr": 0.3
     },
     {
       "symbol": "ETH_USDT",
-      "last": 1567.66,
-      "vol24M": 1126.12,
+      "last": 1563.52,
+      "vol24M": 1119.52,
       "spread": 0.001,
-      "atr": 0.42
+      "atr": 0.4
     },
     {
       "symbol": "ZEC_USDT",
-      "last": 677.4,
-      "vol24M": 631.71,
+      "last": 674.71,
+      "vol24M": 624.67,
       "spread": 0.001,
-      "atr": 0.52
+      "atr": 0.51
     },
     {
       "symbol": "SOL_USDT",
-      "last": 60.15,
-      "vol24M": 504.48,
+      "last": 60.35,
+      "vol24M": 496.34,
       "spread": 0.017,
       "atr": 0.41
     },
     {
       "symbol": "SOXL_USDT",
-      "last": 45.03,
-      "vol24M": 490.44,
+      "last": 45.01,
+      "vol24M": 471.81,
       "spread": 0.022,
-      "atr": 0.22
+      "atr": 0.21
     },
     {
       "symbol": "ANTHROPIC_USDT",
-      "last": 153.75,
-      "vol24M": 116.79,
-      "spread": 0.007,
+      "last": 153.88,
+      "vol24M": 113.68,
+      "spread": 0.006,
       "atr": 0.21
     },
     {
       "symbol": "XRP_USDT",
-      "last": 0.8,
-      "vol24M": 89.16,
-      "spread": 0.012,
-      "atr": 0.36
+      "last": 0.7983,
+      "vol24M": 86.59,
+      "spread": 0.013,
+      "atr": 0.33
     },
     {
       "symbol": "SOXS_USDT",
       "last": 32.71,
-      "vol24M": 52.15,
+      "vol24M": 51.46,
       "spread": 0.031,
       "atr": 0.22
     },
     {
       "symbol": "PEPE_USDT",
-      "last": 4.2131e-06,
-      "vol24M": 46.72,
+      "last": 4.1919e-06,
+      "vol24M": 46.69,
       "spread": 0.005,
-      "atr": 0.89
+      "atr": 0.84
     },
     {
       "symbol": "WLD_USDT",
-      "last": 0.258,
-      "vol24M": 39.35,
+      "last": 0.2572,
+      "vol24M": 39.29,
       "spread": 0.039,
-      "atr": 1.15
+      "atr": 1.05
     }
   ]
 }
