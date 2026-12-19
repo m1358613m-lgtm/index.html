@@ -1,61 +1,68 @@
 {
-  "updated": "2026-12-19T14:13:59.741159Z",
+  "updated": "2026-12-19T14:43:24.126351Z",
   "rows": [
     {
       "symbol": "BTC_USDT",
-      "last": 47277.5,
-      "vol24M": 3569.16,
+      "last": 47301.9,
+      "vol24M": 3620.8,
       "spread": 0.0,
-      "atr": 0.28
+      "atr": 0.27
     },
     {
       "symbol": "ETH_USDT",
-      "last": 1563.0,
-      "vol24M": 1178.83,
+      "last": 1561.2,
+      "vol24M": 1225.99,
       "spread": 0.001,
-      "atr": 0.36
+      "atr": 0.33
     },
     {
       "symbol": "ZEC_USDT",
-      "last": 669.06,
-      "vol24M": 611.97,
-      "spread": 0.001,
-      "atr": 0.43
+      "last": 664.9,
+      "vol24M": 626.73,
+      "spread": 0.002,
+      "atr": 0.46
     },
     {
       "symbol": "SOL_USDT",
-      "last": 60.3,
-      "vol24M": 505.89,
+      "last": 60.28,
+      "vol24M": 509.76,
       "spread": 0.017,
-      "atr": 0.37
+      "atr": 0.35
+    },
+    {
+      "symbol": "ANTHROPIC_USDT",
+      "last": 153.2,
+      "vol24M": 109.06,
+      "spread": 0.007,
+      "atr": 0.2
     },
     {
       "symbol": "XRP_USDT",
-      "last": 0.7958,
-      "vol24M": 84.09,
+      "last": 0.798,
+      "vol24M": 85.13,
       "spread": 0.013,
       "atr": 0.3
     },
     {
       "symbol": "PEPE_USDT",
-      "last": 4.1718e-06,
-      "vol24M": 49.06,
+      "last": 4.1743e-06,
+      "vol24M": 50.31,
       "spread": 0.002,
-      "atr": 0.68
+      "atr": 0.6
     },
     {
       "symbol": "SUI_USDT",
-      "last": 0.6102,
-      "vol24M": 41.69,
+      "last": 0.6072,
+      "vol24M": 42.91,
       "spread": 0.016,
-      "atr": 0.41
+      "atr": 0.46
     },
     {
       "symbol": "WLD_USDT",
-      "last": 0.2563,
-      "vol24M": 40.66,
+      "last": 0.2565,
+      "vol24M": 41.95,
       "spread": 0.039,
-      "atr": 0.87
+      "atr": 0.89
     }
   ]
 }
