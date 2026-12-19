@@ -1,75 +1,75 @@
 {
-  "updated": "2026-12-19T09:44:45.609848Z",
+  "updated": "2026-12-19T10:14:29.141602Z",
   "rows": [
     {
       "symbol": "BTC_USDT",
-      "last": 46994.9,
-      "vol24M": 3749.79,
+      "last": 46992.2,
+      "vol24M": 3672.98,
       "spread": 0.0,
-      "atr": 0.36
+      "atr": 0.35
     },
     {
       "symbol": "ETH_USDT",
-      "last": 1567.73,
-      "vol24M": 1148.61,
+      "last": 1566.32,
+      "vol24M": 1132.19,
       "spread": 0.001,
-      "atr": 0.49
+      "atr": 0.48
     },
     {
       "symbol": "ZEC_USDT",
-      "last": 678.81,
-      "vol24M": 644.5,
+      "last": 679.69,
+      "vol24M": 632.17,
       "spread": 0.001,
-      "atr": 0.51
+      "atr": 0.53
     },
     {
       "symbol": "SOXL_USDT",
-      "last": 45.05,
-      "vol24M": 534.21,
+      "last": 45.12,
+      "vol24M": 504.65,
       "spread": 0.022,
       "atr": 0.2
     },
     {
       "symbol": "SOL_USDT",
-      "last": 60.17,
-      "vol24M": 509.52,
+      "last": 60.06,
+      "vol24M": 500.14,
       "spread": 0.017,
       "atr": 0.42
     },
     {
       "symbol": "ANTHROPIC_USDT",
-      "last": 154.1,
-      "vol24M": 126.64,
+      "last": 153.92,
+      "vol24M": 123.58,
       "spread": 0.006,
-      "atr": 0.25
+      "atr": 0.24
     },
     {
       "symbol": "XRP_USDT",
-      "last": 0.7955,
-      "vol24M": 93.31,
+      "last": 0.7978,
+      "vol24M": 91.19,
       "spread": 0.013,
       "atr": 0.41
     },
     {
       "symbol": "SOXS_USDT",
-      "last": 32.74,
-      "vol24M": 54.98,
+      "last": 32.66,
+      "vol24M": 53.09,
       "spread": 0.031,
       "atr": 0.22
     },
     {
       "symbol": "PEPE_USDT",
-      "last": 4.1719e-06,
-      "vol24M": 47.32,
-      "spread": 0.017,
-      "atr": 1.03
+      "last": 4.2115e-06,
+      "vol24M": 46.89,
+      "spread": 0.036,
+      "atr": 1.02
     },
     {
       "symbol": "HYPE_USDT",
-      "last": 66.318,
-      "vol24M": 40.44,
+      "last": 66.392,
+      "vol24M": 38.87,
       "spread": 0.002,
-      "atr": 0.46
+      "atr": 0.47
     }
   ]
 }
