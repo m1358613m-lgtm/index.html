@@ -1,89 +1,89 @@
 {
-  "updated": "2026-12-19T07:04:21.751950Z",
+  "updated": "2026-12-19T07:52:48.242208Z",
   "rows": [
     {
       "symbol": "BTC_USDT",
-      "last": 47028.8,
-      "vol24M": 3569.04,
+      "last": 47245.2,
+      "vol24M": 3666.96,
       "spread": 0.0,
-      "atr": 0.3
+      "atr": 0.33
     },
     {
       "symbol": "ETH_USDT",
-      "last": 1565.23,
-      "vol24M": 1078.3,
+      "last": 1576.0,
+      "vol24M": 1104.87,
       "spread": 0.001,
-      "atr": 0.4
+      "atr": 0.45
     },
     {
       "symbol": "ZEC_USDT",
-      "last": 683.62,
-      "vol24M": 634.2,
+      "last": 684.59,
+      "vol24M": 650.34,
       "spread": 0.001,
-      "atr": 0.54
+      "atr": 0.55
     },
     {
       "symbol": "SOXL_USDT",
-      "last": 45.03,
-      "vol24M": 562.82,
+      "last": 44.99,
+      "vol24M": 564.44,
       "spread": 0.022,
       "atr": 0.26
     },
     {
       "symbol": "SOL_USDT",
-      "last": 60.14,
-      "vol24M": 490.27,
+      "last": 60.38,
+      "vol24M": 504.99,
       "spread": 0.017,
       "atr": 0.4
     },
     {
       "symbol": "ANTHROPIC_USDT",
-      "last": 155.06,
-      "vol24M": 127.7,
+      "last": 155.0,
+      "vol24M": 128.45,
       "spread": 0.006,
-      "atr": 0.28
+      "atr": 0.25
     },
     {
       "symbol": "XRP_USDT",
-      "last": 0.7942,
-      "vol24M": 89.21,
+      "last": 0.799,
+      "vol24M": 91.78,
       "spread": 0.013,
-      "atr": 0.33
+      "atr": 0.37
     },
     {
       "symbol": "SOXS_USDT",
-      "last": 32.74,
-      "vol24M": 58.08,
+      "last": 32.75,
+      "vol24M": 58.18,
       "spread": 0.031,
-      "atr": 0.26
+      "atr": 0.25
     },
     {
       "symbol": "KORU_USDT",
-      "last": 6.568,
-      "vol24M": 50.01,
+      "last": 6.57,
+      "vol24M": 50.02,
       "spread": 0.015,
-      "atr": 0.21
+      "atr": 0.2
     },
     {
       "symbol": "PEPE_USDT",
-      "last": 4.1741e-06,
-      "vol24M": 43.83,
+      "last": 4.251e-06,
+      "vol24M": 45.01,
       "spread": 0.002,
-      "atr": 0.74
-    },
-    {
-      "symbol": "SPCXSTOCK_USDT",
-      "last": 157.04,
-      "vol24M": 40.64,
-      "spread": 0.006,
-      "atr": 0.21
+      "atr": 0.82
     },
     {
       "symbol": "HYPE_USDT",
-      "last": 66.145,
-      "vol24M": 40.51,
+      "last": 66.052,
+      "vol24M": 41.35,
       "spread": 0.002,
-      "atr": 0.34
+      "atr": 0.37
+    },
+    {
+      "symbol": "SPCXSTOCK_USDT",
+      "last": 156.85,
+      "vol24M": 40.91,
+      "spread": 0.006,
+      "atr": 0.21
     }
   ]
 }
