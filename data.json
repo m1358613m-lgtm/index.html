@@ -1,131 +1,138 @@
 {
-  "updated": "2027-01-01T22:53:20.021691Z",
+  "updated": "2027-01-02T03:28:35.647935Z",
   "rows": [
     {
       "symbol": "BTC_USDT",
-      "last": 47573.7,
-      "vol24M": 1946.26,
+      "last": 47308.0,
+      "vol24M": 2218.9,
       "spread": 0.0,
-      "atr": 0.68
+      "atr": 0.55
     },
     {
       "symbol": "ZEC_USDT",
-      "last": 999.82,
-      "vol24M": 753.13,
+      "last": 955.37,
+      "vol24M": 840.44,
       "spread": 0.001,
-      "atr": 1.1
+      "atr": 1.41
     },
     {
       "symbol": "ETH_USDT",
-      "last": 1564.56,
-      "vol24M": 558.85,
+      "last": 1547.1,
+      "vol24M": 664.18,
       "spread": 0.001,
-      "atr": 0.69
-    },
-    {
-      "symbol": "SOL_USDT",
-      "last": 59.0,
-      "vol24M": 546.49,
-      "spread": 0.017,
-      "atr": 0.7
-    },
-    {
-      "symbol": "XRP_USDT",
-      "last": 0.7306,
-      "vol24M": 73.1,
-      "spread": 0.014,
-      "atr": 0.62
-    },
-    {
-      "symbol": "MAGMA_USDT",
-      "last": 3.3218,
-      "vol24M": 62.72,
-      "spread": 0.011,
-      "atr": 3.78
-    },
-    {
-      "symbol": "TAO_USDT",
-      "last": 144.05,
-      "vol24M": 48.68,
-      "spread": 0.021,
-      "atr": 1.35
-    },
-    {
-      "symbol": "NEAR_USDT",
-      "last": 2.579,
-      "vol24M": 46.5,
-      "spread": 0.039,
-      "atr": 1.14
-    },
-    {
-      "symbol": "SUI_USDT",
-      "last": 0.5406,
-      "vol24M": 31.95,
-      "spread": 0.018,
-      "atr": 0.9
-    },
-    {
-      "symbol": "HYPE_USDT",
-      "last": 70.987,
-      "vol24M": 31.24,
-      "spread": 0.001,
-      "atr": 0.7
-    },
-    {
-      "symbol": "STRK_USDT",
-      "last": 0.07369,
-      "vol24M": 27.53,
-      "spread": 0.014,
-      "atr": 1.61
-    },
-    {
-      "symbol": "PEPE_USDT",
-      "last": 3.4971e-06,
-      "vol24M": 26.81,
-      "spread": 0.003,
-      "atr": 1.0
-    },
-    {
-      "symbol": "WLD_USDT",
-      "last": 0.2154,
-      "vol24M": 22.48,
-      "spread": 0.046,
-      "atr": 1.39
-    },
-    {
-      "symbol": "USOIL_USDT",
-      "last": 85.25,
-      "vol24M": 21.5,
-      "spread": 0.035,
-      "atr": 0.86
-    },
-    {
-      "symbol": "NVIDIA_USDT",
-      "last": 133.54,
-      "vol24M": 20.72,
-      "spread": 0.007,
-      "atr": 0.29
-    },
-    {
-      "symbol": "QNT_USDT",
-      "last": 121.13,
-      "vol24M": 20.67,
-      "spread": 0.041,
-      "atr": 2.31
-    },
-    {
-      "symbol": "SOXL_USDT",
-      "last": 32.86,
-      "vol24M": 18.98,
-      "spread": 0.03,
       "atr": 0.56
     },
     {
-      "symbol": "DOGE_USDT",
-      "last": 0.04388,
-      "vol24M": 18.75,
+      "symbol": "SOL_USDT",
+      "last": 57.97,
+      "vol24M": 607.84,
+      "spread": 0.017,
+      "atr": 0.65
+    },
+    {
+      "symbol": "XRP_USDT",
+      "last": 0.7224,
+      "vol24M": 87.89,
+      "spread": 0.014,
+      "atr": 0.53
+    },
+    {
+      "symbol": "USOIL_USDT",
+      "last": 86.1,
+      "vol24M": 67.91,
       "spread": 0.023,
-      "atr": 0.86
+      "atr": 0.92
+    },
+    {
+      "symbol": "MAGMA_USDT",
+      "last": 3.45494,
+      "vol24M": 59.35,
+      "spread": 0.025,
+      "atr": 3.62
+    },
+    {
+      "symbol": "TAO_USDT",
+      "last": 147.09,
+      "vol24M": 48.31,
+      "spread": 0.02,
+      "atr": 0.92
+    },
+    {
+      "symbol": "NEAR_USDT",
+      "last": 2.556,
+      "vol24M": 43.38,
+      "spread": 0.039,
+      "atr": 1.22
+    },
+    {
+      "symbol": "HYPE_USDT",
+      "last": 68.921,
+      "vol24M": 39.29,
+      "spread": 0.001,
+      "atr": 0.81
+    },
+    {
+      "symbol": "SUI_USDT",
+      "last": 0.5284,
+      "vol24M": 35.92,
+      "spread": 0.019,
+      "atr": 0.82
+    },
+    {
+      "symbol": "PEPE_USDT",
+      "last": 3.4561e-06,
+      "vol24M": 34.09,
+      "spread": 0.003,
+      "atr": 0.68
+    },
+    {
+      "symbol": "STRK_USDT",
+      "last": 0.07315,
+      "vol24M": 33.8,
+      "spread": 0.014,
+      "atr": 1.48
+    },
+    {
+      "symbol": "SKHYNIXSTOCK_USDT",
+      "last": 807.2,
+      "vol24M": 28.86,
+      "spread": 0.001,
+      "atr": 0.39
+    },
+    {
+      "symbol": "SOXL_USDT",
+      "last": 32.24,
+      "vol24M": 26.89,
+      "spread": 0.031,
+      "atr": 0.67
+    },
+    {
+      "symbol": "CRCLSTOCK_USDT",
+      "last": 42.55,
+      "vol24M": 26.1,
+      "spread": 0.024,
+      "atr": 0.42
+    },
+    {
+      "symbol": "MUSTOCK_USDT",
+      "last": 667.89,
+      "vol24M": 24.87,
+      "spread": 0.001,
+      "atr": 0.37
+    },
+    {
+      "symbol": "NVIDIA_USDT",
+      "last": 133.29,
+      "vol24M": 23.87,
+      "spread": 0.008,
+      "atr": 0.36
+    },
+    {
+      "symbol": "QNT_USDT",
+      "last": 117.72,
+      "vol24M": 23.27,
+      "spread": 0.008,
+      "atr": 1.1
     }
   ]
 }
